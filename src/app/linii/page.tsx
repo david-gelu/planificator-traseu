@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getRoutes, routeSlug } from "@/lib/data";
+
+export const metadata: Metadata = {
+  title: "Linii RATBV în Brașov",
+  description: "Lista liniilor RATBV, traseele și stațiile lor.",
+};
+
+export default function LinesPage() {
+  const routes = getRoutes();
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      <h1 className="mb-6 text-3xl font-bold">Linii RATBV</h1>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {routes.map((route) => (
+          <Card key={route.id}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-3">
+                <span
+                  className="grid size-10 place-items-center rounded-full text-white"
+                  style={{ backgroundColor: route.color }}
+                >
+                  {route.shortName}
+                </span>
+                Linia {route.shortName}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-3 text-sm text-muted-foreground">{route.name}</p>
+              <Link className="font-medium text-sky-700 underline" href={`/linii/${routeSlug(route)}`}>
+                Vezi traseul
+              </Link>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
