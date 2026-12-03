@@ -60,7 +60,10 @@ function formatDateLabel(
   }
 
   if (mode === "multiple" && Array.isArray(value)) {
-    const dates = value.filter(isDate);
+    const dates: Date[] = [];
+    for (const item of value) {
+      if (isDate(item)) dates.push(item);
+    }
     if (dates.length === 0) return "Selectează data";
     return dates.map((date) => format(date, dateFormat)).join(", ");
   }

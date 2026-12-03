@@ -315,18 +315,18 @@ export function NetworkMap({
           ?.name ?? "";
       const geometries = pattern.geometries.length
         ? pattern.geometries.map((geometry) => ({
-            key: `${route.id}:${geometry}`,
-            points: decodePolyline(geometry),
-          }))
+          key: `${route.id}:${geometry}`,
+          points: decodePolyline(geometry),
+        }))
         : [
-            {
-              key: `${route.id}:${direction.id}:${pattern.stopIds.join("|")}`,
-              points: pattern.stopIds
-                .map((stopId) => stopsById.get(stopId))
-                .filter((stop): stop is GtfsStop => stop !== undefined)
-                .map((stop) => [stop.lat, stop.lon] as [number, number]),
-            },
-          ];
+          {
+            key: `${route.id}:${direction.id}:${pattern.stopIds.join("|")}`,
+            points: pattern.stopIds
+              .map((stopId) => stopsById.get(stopId))
+              .filter((stop): stop is GtfsStop => stop !== undefined)
+              .map((stop) => [stop.lat, stop.lon] as [number, number]),
+          },
+        ];
 
       geometries.forEach(({ key, points }) => {
         const validPoints = points.filter(
@@ -415,15 +415,15 @@ export function NetworkMap({
   };
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 text-sm">
+    <div className="w-full min-w-0">
+      <div className="mb-4 grid min-w-0 grid-cols-1 gap-3 sm:flex sm:flex-wrap">
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm sm:flex">
           <Label htmlFor="network-map-route">Linie</Label>
           <Select value={routeSelectValue} onValueChange={selectRoute}>
             <SelectTrigger
               id="network-map-route"
               aria-label="Linie"
-              className="min-w-52"
+              className="w-full min-w-0 sm:w-auto sm:flex-none sm:min-w-52"
             >
               <SelectValue placeholder="Alege o linie" />
             </SelectTrigger>
@@ -440,7 +440,7 @@ export function NetworkMap({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm sm:flex">
           <Label htmlFor="network-map-direction">Sens</Label>
           <Select
             value={selectedDirectionId}
@@ -450,6 +450,7 @@ export function NetworkMap({
             <SelectTrigger
               id="network-map-direction"
               aria-label="Sensul traseului"
+              className="w-full min-w-0 sm:w-auto"
             >
               <SelectValue placeholder="Alege sensul" />
             </SelectTrigger>
@@ -467,25 +468,24 @@ export function NetworkMap({
       <div
         className={
           showLegend
-            ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"
-            : "grid"
+            ? "grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]"
+            : "grid min-w-0 grid-cols-1"
         }
       >
-        <div className="min-w-0 overflow-hidden rounded-lg border">
+        <div className="relative z-0 isolate min-w-0 overflow-hidden rounded-lg border">
           <MapContainer
             aria-label="Harta rețelei RATBV"
             center={DEFAULT_MAP_CENTER}
             zoom={11}
             zoomControl={false}
             scrollWheelZoom
-            className="h-[65dvh] min-h-[420px] max-h-[700px] w-full"
+            className="relative z-0 h-[55dvh] min-h-72 max-h-[700px] w-full sm:h-[65dvh] sm:min-h-[420px]"
           >
             <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
             <ZoomControl position="topright" />
             <FitMapToBounds
               points={boundsPoints}
-              maxZoom={selectedRouteIds.length > 0 ? 15 : 11}
-            />
+              maxZoom={selectedRouteIds.length > 0 ? 30 : 15} />
             {paths.map((path) => (
               <Fragment key={path.key}>
                 <InteractiveRoutePath
@@ -510,7 +510,7 @@ export function NetworkMap({
                     icon={createEndpointIcon(
                       path.route.shortName,
                       routeColors.get(path.route.id) ??
-                        getRouteColor(path.route.color),
+                      getRouteColor(path.route.color),
                       path.startStopName,
                     )}
                     title={`Linia ${path.route.shortName}, capăt: ${path.startStopName || "stație necunoscută"}`}
@@ -527,7 +527,7 @@ export function NetworkMap({
                     icon={createEndpointIcon(
                       path.route.shortName,
                       routeColors.get(path.route.id) ??
-                        getRouteColor(path.route.color),
+                      getRouteColor(path.route.color),
                       path.endStopName,
                     )}
                     title={`Linia ${path.route.shortName}, capăt: ${path.endStopName || "stație necunoscută"}`}

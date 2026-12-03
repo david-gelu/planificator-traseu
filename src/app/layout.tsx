@@ -76,23 +76,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full">
+      <body className="h-dvh overflow-hidden">
         <SiteJsonLd />
         <ThemeProvider>
           <CookieConsentProvider>
             <TooltipProvider>
-              <SidebarProvider>
+              <SidebarProvider className="h-dvh min-h-0 overflow-hidden">
                 <AppSidebar />
-                <SidebarInset className="min-w-0">
+                <SidebarInset className="h-dvh min-h-0 min-w-0 overflow-hidden">
                   <AdRow position="sus" />
-                  <header className="sticky top-0 z-30 flex h-12 items-center border-b bg-background/95 px-3 backdrop-blur md:hidden">
-                    <SidebarTrigger aria-label="Deschide meniul" />
-                    <span className="flex-1" />
-                    <ThemeToggle />
-                  </header>
-                  <main className="min-h-[calc(100dvh-10dvh*2-3rem)]">
+                  <div
+                    data-scroll-region="app"
+                    className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain"
+                  >
+                    <header className="sticky top-0 z-30 flex h-12 items-center border-b bg-background/95 px-3 backdrop-blur md:hidden">
+                      <SidebarTrigger aria-label="Deschide meniul" />
+                      <span className="flex-1" />
+                      <ThemeToggle />
+                    </header>
                     {children}
-                  </main>
+                  </div>
                   <AdRow position="jos" />
                 </SidebarInset>
               </SidebarProvider>

@@ -155,7 +155,8 @@ aproximează cea mai apropiată stație din feed; nu este navigație pietonală.
 
 Fiecare pagină rezervă câte un rând sus și jos, fiecare de `10dvh`. Pe desktop
 fiecare rând are două sloturi; pe mobil al doilea slot este ascuns și nu se
-randează. În prezent se afișează numai o promovare proprie, aprobată manual;
+randează. Rândurile rămân vizibile în viewport, iar zona de conținut dintre ele
+este cea care derulează. În prezent se afișează numai o promovare proprie, aprobată manual;
 Google AdSense și Meta nu sunt integrate și nu se încarcă scripturi publicitare
 terțe. Bannerul permite alegerea între reclame generale și acceptarea
 personalizării după interese. Până la integrarea unui furnizor, ambele opțiuni
@@ -176,6 +177,10 @@ fără decuparea sau întinderea creativului. Două rânduri rezervate ocupă î
 20% din înălțimea viewportului, inclusiv spațiul de deasupra hărții.
 
 ## PWA și accesibilitate
+
+Layoutul se adaptează de la meniul lateral mobil, cu deschidere/închidere, la
+sidebarul desktop retractabil cu pictograme vizibile; harta se redimensionează
+în spațiul disponibil și nu depășește viewportul.
 
 Manifestul este generat de Next.js. Service worker-ul memorează shell-ul,
 fișierele JSON de date și resursele vizitate; paginile/orarele consultate pot fi

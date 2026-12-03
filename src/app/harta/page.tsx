@@ -15,7 +15,7 @@ export default function MapPage() {
   const mapRoutes = createMapRoutes(routes, routing);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-3 py-5 sm:px-4 sm:py-8">
       <h1 className="mb-6 text-3xl font-bold">Harta rețelei</h1>
       <NetworkMapLoader routes={mapRoutes} stops={getStops()} />
     </div>

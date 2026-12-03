@@ -46,7 +46,7 @@ export function AdRow({ position }: { position: "sus" | "jos" }) {
   return (
     <aside
       aria-label={position === "sus" ? "Reclamă sus" : "Reclamă jos"}
-      className="grid h-[10dvh] min-h-20 grid-cols-1 gap-2 border-b p-2 md:grid-cols-2"
+      className="grid h-[10dvh] min-h-20 shrink-0 grid-cols-1 gap-2 border-b p-2 md:grid-cols-2"
     >
       <AdSlot
         label={position === "sus" ? "Reclamă de sus 1" : "Reclamă de jos 1"}

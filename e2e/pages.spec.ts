@@ -19,11 +19,17 @@ const pages = [
 
 for (const pageDetails of pages) {
   test(`se încarcă ${pageDetails.path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(pageDetails.path);
     await expect(
       page.getByRole("heading", { name: pageDetails.heading }).first(),
     ).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "ro");
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
   });
 }
 
@@ -84,7 +90,7 @@ test("harta arată trasee și stațiile liniei selectate", async ({ page }) => {
   ).toEqual(["4"]);
   const routeNumber = (await tooltip.innerText()).match(/^Linia ([^ —]+)/)?.[1];
   expect(routeNumber).toBeTruthy();
-  await routePath.click({ force: true });
+  await routePath.dispatchEvent("click");
   await expect(
     page.getByRole("heading", { name: new RegExp(`^Linia ${routeNumber}:`) }),
   ).toBeVisible();
@@ -141,6 +147,108 @@ test("pagina unei linii afișează harta cu linia preselectată", async ({
   expect(
     await map.locator(".network-route-endpoint-label").count(),
   ).toBeGreaterThan(0);
+});
+
+test("harta se adaptează pe mobil și nu acoperă sidebarul desktop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/harta");
+  const map = page.locator(".leaflet-container");
+  await expect(map).toBeVisible({ timeout: 15_000 });
+
+  const mobileSize = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(mobileSize.content).toBeLessThanOrEqual(mobileSize.viewport);
+  const mobileMapBounds = await map.boundingBox();
+  expect(mobileMapBounds).not.toBeNull();
+  expect(mobileMapBounds!.x + mobileMapBounds!.width).toBeLessThanOrEqual(
+    mobileSize.viewport,
+  );
+
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+      mapRight: document
+        .querySelector(".leaflet-container")
+        ?.getBoundingClientRect().right,
+    }));
+    expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+    expect(dimensions.mapRight).toBeLessThanOrEqual(dimensions.viewport);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.reload();
+  const sidebarToggle = page.getByRole("button", {
+    name: "Restrânge sau extinde meniul",
+  });
+  await expect(sidebarToggle).toBeVisible();
+  await sidebarToggle.click();
+
+  const collapsedSidebar = page.locator(
+    '[data-slot="sidebar"][data-collapsible="icon"]',
+  );
+  await expect(collapsedSidebar).toBeVisible();
+  const menuButton = collapsedSidebar.locator('[data-sidebar="menu-button"]');
+  await expect(menuButton.first().locator("svg")).toBeVisible();
+  await expect
+    .poll(async () => (await menuButton.first().boundingBox())?.width)
+    .toBeLessThanOrEqual(40);
+
+  const desktopMapBounds = await map.boundingBox();
+  const sidebarBounds = await collapsedSidebar.boundingBox();
+  expect(desktopMapBounds).not.toBeNull();
+  expect(sidebarBounds).not.toBeNull();
+  expect(desktopMapBounds!.x).toBeGreaterThanOrEqual(
+    sidebarBounds!.x + sidebarBounds!.width,
+  );
+});
+
+test("reclamele rămân fixe când zona de conținut derulează", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/harta");
+  await expect(page.locator(".leaflet-container")).toBeVisible({
+    timeout: 15_000,
+  });
+
+  const consent = page.getByRole("region", {
+    name: "Informare despre cookie-uri",
+  });
+  if (await consent.isVisible()) {
+    await consent
+      .getByRole("button", { name: "Doar reclame generale" })
+      .click();
+  }
+
+  const topAd = page.getByRole("complementary", { name: "Reclamă sus" });
+  const bottomAd = page.getByRole("complementary", { name: "Reclamă jos" });
+  const content = page.locator('[data-scroll-region="app"]');
+  await expect(topAd).toBeVisible();
+  await expect(bottomAd).toBeVisible();
+
+  const topBefore = await topAd.boundingBox();
+  const bottomBefore = await bottomAd.boundingBox();
+  const dimensions = await content.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
+
+  await content.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect
+    .poll(() => content.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(0);
+
+  expect((await topAd.boundingBox())?.y).toBe(topBefore?.y);
+  expect((await bottomAd.boundingBox())?.y).toBe(bottomBefore?.y);
 });
 
 test("tema se schimbă și persistă după reîncărcare", async ({ page }) => {
@@ -234,6 +342,11 @@ test("sidebar-ul mobil se deschide la cerere", async ({ page }) => {
   const menu = page.getByRole("button", { name: "Deschide meniul" });
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await menu.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const sidebar = page.getByRole("dialog");
+  await expect(sidebar).toBeVisible();
   await expect(page.getByRole("link", { name: "Harta rețelei" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Restrânge sau extinde meniul" })
+    .click();
+  await expect(sidebar).toBeHidden();
 });
