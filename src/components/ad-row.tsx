@@ -1,6 +1,7 @@
 "use client";
 
 import { useCookieConsent } from "@/components/cookie-consent-provider";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 function AdSlot({ label }: { label: string }) {
   const adsEnabled = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
@@ -26,15 +27,16 @@ function AdSlot({ label }: { label: string }) {
 }
 
 export function AdRow({ position }: { position: "sus" | "jos" }) {
+  const isMobile = useIsMobile();
   return (
     <aside
       aria-label={position === "sus" ? "Reclamă sus" : "Reclamă jos"}
       className="grid h-[10dvh] min-h-20 grid-cols-1 gap-2 border-b p-2 md:grid-cols-2"
     >
       <AdSlot label={position === "sus" ? "Reclamă de sus 1" : "Reclamă de jos 1"} />
-      <div className="hidden md:block">
+      {!isMobile && (
         <AdSlot label={position === "sus" ? "Reclamă de sus 2" : "Reclamă de jos 2"} />
-      </div>
+      )}
     </aside>
   );
 }

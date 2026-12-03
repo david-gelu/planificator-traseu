@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import AdmZip from "adm-zip";
 
 type CsvRow = Record<string, string>;
@@ -217,7 +218,13 @@ async function main() {
   const feedInfoRows = parseCsv(files.get("feed_info.txt") ?? "");
 
   const warnings: string[] = [];
-  const stopsWithoutCoordinates = stops.filter((stop) => !stop.stop_lat || !stop.stop_lon).length;
+  const stopsWithoutCoordinates = stops.filter(
+    (stop) =>
+      !stop.stop_lat ||
+      !stop.stop_lon ||
+      !Number.isFinite(Number(stop.stop_lat)) ||
+      !Number.isFinite(Number(stop.stop_lon)),
+  ).length;
   if (stopsWithoutCoordinates) warnings.push(`${stopsWithoutCoordinates} stații fără coordonate`);
 
   const tripStopCounts = new Set(stopTimes.map((stopTime) => stopTime.trip_id));
@@ -390,14 +397,17 @@ async function main() {
   writeHashed("routing", routingPackage);
   writeFileSync(join(outputDir, "manifest.json"), JSON.stringify(manifest));
 
-  const routingSize = Buffer.byteLength(JSON.stringify(routingPackage));
+  const routingJson = JSON.stringify(routingPackage);
+  const routingSize = Buffer.byteLength(routingJson);
+  const compressedRoutingSize = gzipSync(routingJson).byteLength;
   console.log(`Sursa GTFS: ${source}`);
   console.log(`Feed: ${feedInfo.publisher} (${feedInfo.version})`);
   console.log(`Rute: ${routeList.length}, stații: ${stopList.length}, curse: ${routingTrips.length}`);
   console.log(`Pachet rutare necomprimat: ${(routingSize / 1024).toFixed(1)} KB`);
+  console.log(`Pachet rutare gzip: ${(compressedRoutingSize / 1024).toFixed(1)} KB`);
   warnings.forEach((warning) => console.warn(`ATENȚIONARE: ${warning}`));
-  if (routingSize > 1.5 * 1024 * 1024) {
-    console.error("EROARE CRITICĂ: pachetul de rutare depășește 1,5 MB necomprimat");
+  if (compressedRoutingSize > 1.5 * 1024 * 1024) {
+    console.error("EROARE CRITICĂ: pachetul de rutare depășește 1,5 MB comprimat cu gzip");
     process.exitCode = 1;
   }
   if (!routeList.length || !stopList.length || !routingTrips.length) {

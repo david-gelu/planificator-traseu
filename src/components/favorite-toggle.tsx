@@ -14,10 +14,12 @@ export function FavoriteToggle({
 }) {
   const [active, setActive] = useState(false);
   const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setActive(readFavorites()[kind].includes(id));
+      setReady(true);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [id, kind]);
@@ -39,6 +41,7 @@ export function FavoriteToggle({
         variant="outline"
         aria-pressed={active}
         onClick={onToggle}
+        disabled={!ready}
         className="gap-2"
       >
         <Heart aria-hidden="true" className={active ? "fill-current" : ""} />

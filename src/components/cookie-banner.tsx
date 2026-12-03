@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { useCookieConsent } from "@/components/cookie-consent-provider";
 
 export function CookieBanner() {
-  const { consent, decide } = useCookieConsent();
+  const { consent, ready, decide } = useCookieConsent();
 
-  if (consent !== null) return null;
+  if (!ready || consent !== null) return null;
 
   return (
     <div

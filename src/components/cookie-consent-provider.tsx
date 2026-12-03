@@ -6,6 +6,7 @@ type Consent = "necessary" | "accepted" | null;
 
 interface ConsentContextValue {
   consent: Consent;
+  ready: boolean;
   decide: (accepted: boolean) => void;
 }
 
@@ -18,6 +19,7 @@ export function CookieConsentProvider({
   children: React.ReactNode;
 }) {
   const [consent, setConsent] = useState<Consent>(null);
+  const [ready, setReady] = useState(true);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -27,6 +29,8 @@ export function CookieConsentProvider({
         else if (stored === "respinse") setConsent("necessary");
       } catch {
         setConsent(null);
+      } finally {
+        setReady(true);
       }
     }, 0);
     return () => window.clearTimeout(timer);
@@ -42,7 +46,7 @@ export function CookieConsentProvider({
     setConsent(accepted ? "accepted" : "necessary");
   }
 
-  const value = useMemo(() => ({ consent, decide }), [consent]);
+  const value = useMemo(() => ({ consent, ready, decide }), [consent, ready]);
   return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>;
 }
 
