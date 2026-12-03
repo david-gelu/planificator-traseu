@@ -16,7 +16,7 @@ export default function StopsPage() {
       <ul className="grid gap-2 sm:grid-cols-2">
         {stops.map((stop) => (
           <li key={stop.id} className="rounded-lg border p-3">
-            <Link className="font-medium underline" href={`/statii/${stopSlug(stop)}`}>
+            <Link className="font-medium underline" href={`/statii/${stopSlug(stop, stops)}`}>
               {stop.name}
             </Link>
           </li>

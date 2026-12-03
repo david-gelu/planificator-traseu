@@ -4,6 +4,7 @@ import { getRoutingPackage, getRoutes, getStops, routeSlug } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { FavoriteToggle } from "@/components/favorite-toggle";
 import { alerts } from "@/lib/alerts";
+import { stopSlug } from "@/lib/slugs";
 
 export function generateStaticParams() {
   return getRoutes().map((route) => ({ slug: routeSlug(route) }));
@@ -70,7 +71,7 @@ export default async function LineDetailPage({ params }: { params: Promise<{ slu
                   <span className="mr-2 inline-grid size-6 place-items-center rounded-full bg-sky-100 text-xs font-bold">
                     {index + 1}
                   </span>
-                  <Link className="font-medium underline" href={`/statii/${stop.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}>
+                  <Link className="font-medium underline" href={`/statii/${stopSlug(stop, stops)}`}>
                     {stop.name}
                   </Link>
                   {linkedLines.length > 0 && (

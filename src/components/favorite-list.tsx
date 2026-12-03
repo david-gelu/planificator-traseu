@@ -51,7 +51,7 @@ export function FavoriteList({
         <ul className="space-y-2">
           {selectedStops.map((stop) => (
             <li key={stop.id}>
-              <Link className="underline" href={`/statii/${stopSlug(stop)}`}>
+              <Link className="underline" href={`/statii/${stopSlug(stop, stops)}`}>
                 {stop.name}
               </Link>
             </li>

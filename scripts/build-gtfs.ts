@@ -1,11 +1,46 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import AdmZip from "adm-zip";
 
 type CsvRow = Record<string, string>;
+
+const DEFAULT_GTFS_URL =
+  "https://github.com/szjozsef/osm2gtfs/raw/refs/heads/master/output/gtfs/ro-ratbv.zip";
+const HASHED_DATA_FILE =
+  /^(routes|stops|shapes|line-stops|stop-lines|feed-info|routing)\.[a-f0-9]{12}\.json$/;
+
+export function removeUnusedHashedDataFiles(
+  outputDir: string,
+  manifest: Record<string, string>,
+) {
+  const currentFiles = new Set(
+    Object.values(manifest).map((filePath) => filePath.slice(filePath.lastIndexOf("/") + 1)),
+  );
+  let removed = 0;
+
+  for (const entry of readdirSync(outputDir, { withFileTypes: true })) {
+    if (
+      entry.isFile() &&
+      HASHED_DATA_FILE.test(entry.name) &&
+      !currentFiles.has(entry.name)
+    ) {
+      unlinkSync(join(outputDir, entry.name));
+      removed += 1;
+    }
+  }
+
+  return removed;
+}
 
 export function parseGtfsTime(value: string): number {
   const [hours = "0", minutes = "0", seconds = "0"] = value.trim().split(":");
@@ -164,17 +199,21 @@ async function loadFeed(): Promise<{
   const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const localZip = join(projectRoot, "data", "gtfs", "ratbv.zip");
 
-  if (process.env.GTFS_URL) {
-    const response = await fetch(process.env.GTFS_URL);
+  const downloadFeed = async (url: string) => {
+    const response = await fetch(url);
     if (!response.ok) throw new Error(`Nu pot descărca GTFS_URL: HTTP ${response.status}`);
     const zip = new AdmZip(Buffer.from(await response.arrayBuffer()));
     return {
       files: new Map(zip.getEntries().filter((entry) => !entry.isDirectory).map((entry) => [entry.entryName, zip.readAsText(entry)])),
-      source: process.env.GTFS_URL,
+      source: url,
       lastModified: response.headers.get("last-modified")
         ? new Date(response.headers.get("last-modified")!).toISOString()
         : null,
     };
+  };
+
+  if (process.env.GTFS_URL) {
+    return downloadFeed(process.env.GTFS_URL);
   }
 
   if (existsSync(localZip)) {
@@ -186,11 +225,15 @@ async function loadFeed(): Promise<{
     };
   }
 
-  return {
-    files: miniFeed(),
-    source: "mini-feed fictiv inclus în scripts/build-gtfs.ts",
-    lastModified: null,
-  };
+  if (process.env.GTFS_USE_MINI_FEED === "true") {
+    return {
+      files: miniFeed(),
+      source: "mini-feed fictiv inclus în scripts/build-gtfs.ts",
+      lastModified: null,
+    };
+  }
+
+  return downloadFeed(DEFAULT_GTFS_URL);
 }
 
 function activeWeekdays(calendar: CsvRow[], date: string): boolean {
@@ -375,6 +418,22 @@ async function main() {
     lastModified,
   };
 
+  const routingJson = JSON.stringify(routingPackage);
+  const routingSize = Buffer.byteLength(routingJson);
+  const compressedRoutingSize = gzipSync(routingJson).byteLength;
+  console.log(`Sursa GTFS: ${source}`);
+  console.log(`Feed: ${feedInfo.publisher} (${feedInfo.version})`);
+  console.log(`Rute: ${routeList.length}, stații: ${stopList.length}, curse: ${routingTrips.length}`);
+  console.log(`Pachet rutare necomprimat: ${(routingSize / 1024).toFixed(1)} KB`);
+  console.log(`Pachet rutare gzip: ${(compressedRoutingSize / 1024).toFixed(1)} KB`);
+  warnings.forEach((warning) => console.warn(`ATENȚIONARE: ${warning}`));
+  if (compressedRoutingSize > 1.5 * 1024 * 1024) {
+    throw new Error("Pachetul de rutare depășește 1,5 MB comprimat cu gzip");
+  }
+  if (!routeList.length || !stopList.length || !routingTrips.length) {
+    throw new Error("Feed GTFS invalid: lipsesc rute, stații sau curse");
+  }
+
   const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const outputDir = join(projectRoot, "public", "data");
   mkdirSync(outputDir, { recursive: true });
@@ -397,22 +456,8 @@ async function main() {
   writeHashed("routing", routingPackage);
   writeFileSync(join(outputDir, "manifest.json"), JSON.stringify(manifest));
 
-  const routingJson = JSON.stringify(routingPackage);
-  const routingSize = Buffer.byteLength(routingJson);
-  const compressedRoutingSize = gzipSync(routingJson).byteLength;
-  console.log(`Sursa GTFS: ${source}`);
-  console.log(`Feed: ${feedInfo.publisher} (${feedInfo.version})`);
-  console.log(`Rute: ${routeList.length}, stații: ${stopList.length}, curse: ${routingTrips.length}`);
-  console.log(`Pachet rutare necomprimat: ${(routingSize / 1024).toFixed(1)} KB`);
-  console.log(`Pachet rutare gzip: ${(compressedRoutingSize / 1024).toFixed(1)} KB`);
-  warnings.forEach((warning) => console.warn(`ATENȚIONARE: ${warning}`));
-  if (compressedRoutingSize > 1.5 * 1024 * 1024) {
-    console.error("EROARE CRITICĂ: pachetul de rutare depășește 1,5 MB comprimat cu gzip");
-    process.exitCode = 1;
-  }
-  if (!routeList.length || !stopList.length || !routingTrips.length) {
-    throw new Error("Feed GTFS invalid: lipsesc rute, stații sau curse");
-  }
+  const removedFiles = removeUnusedHashedDataFiles(outputDir, manifest);
+  console.log(`Fișiere GTFS cu hash nefolosite eliminate: ${removedFiles}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

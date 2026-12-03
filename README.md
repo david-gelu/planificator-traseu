@@ -34,16 +34,37 @@ Copiază `.env.example` în `.env.local` pentru dezvoltare:
 
 - `NEXT_PUBLIC_SITE_URL`: domeniul public complet (necesar pentru URL-uri canonice
   absolute, sitemap cu URL-uri valide și metadata social completă).
-- `GTFS_URL`: URL configurabil către o arhivă GTFS ZIP. Scriptul nu ghicește
-  adresa de descărcare.
+- `GTFS_URL`: opțional, URL către o arhivă GTFS ZIP care înlocuiește sursa
+  RATBV comunitară implicită.
+- `GTFS_USE_MINI_FEED`: setează `true` numai pentru a rula explicit mini-feedul
+  fictiv de dezvoltare, în lipsa unui URL sau a unei arhive locale.
 - `NEXT_PUBLIC_ADS_ENABLED`: `false` implicit; sloturile nu încarcă scripturi
   publicitare până când există un furnizor configurat și consimțământ.
 - `NEXT_PUBLIC_GEOCODER_URL`: endpoint configurabil; implicit este Photon:
   `https://photon.komoot.io/api/`.
+- `NEXT_PUBLIC_MAP_TILE_URL`: URL-ul tile-urilor hărții; implicit folosește
+  `https://tile.openstreetmap.org/{z}/{x}/{y}.png`.
 
 Nu configura `NEXT_PUBLIC_SITE_URL` până când domeniul public final nu este ales.
 În lipsa lui, `sitemap.xml` este generat gol cu un avertisment explicit; nu
 publica o versiune SEO până la configurarea domeniului.
+
+## Hartă și tile-uri OpenStreetMap
+
+Harta folosește tile-uri stradale OpenStreetMap, peste care sunt desenate
+traseele GTFS, numerele liniilor la capete și legenda. Segmentele paralele
+suprapuse sunt decalate discret ca să poată fi distinse; trecerea cursorului
+afișează linia, iar click-ul pe traseu sau pe legendă o selectează/deselectează.
+Liniile cu aceeași culoare în feed primesc culori distincte pe hartă și în legendă.
+Atribuirea OpenStreetMap este afișată în colțul hărții. Tile-urile sunt cerute
+numai pentru zona vizibilă; service worker-ul aplicației nu memorează tile-uri de
+pe alte domenii și harta nu este disponibilă offline fără conexiune.
+
+Serverul public de tile-uri OSM este oferit fără SLA și cu limite de utilizare;
+respectă politica sa, inclusiv cache-ul HTTP, și nu folosi preîncărcare sau
+descărcare în masă. Pentru trafic important, configurează un furnizor de tile-uri
+potrivit prin `NEXT_PUBLIC_MAP_TILE_URL` și respectă cerințele lui de atribuire și
+utilizare.
 
 ## GTFS și actualizarea datelor
 
@@ -51,11 +72,16 @@ Scriptul `scripts/build-gtfs.ts` citește în ordinea:
 
 1. `GTFS_URL`, dacă este configurat;
 2. `data/gtfs/ratbv.zip`, dacă există;
-3. mini-feedul fictiv inclus în script pentru dezvoltare, dacă nu există feed.
+3. mini-feedul fictiv numai dacă `GTFS_USE_MINI_FEED=true`;
+4. altfel, feedul GTFS comunitar RATBV găsit prin pagina Transitland.
 
-Feedul mini este exclusiv demonstrativ și nu reprezintă orarul real RATBV. Feedul
-comunitar menționat de utilizator este neoficial; URL-ul concret al arhivei ZIP
-nu este confirmat. Nu descărca date de la URL-uri presupuse.
+Sursa implicită este
+`https://github.com/szjozsef/osm2gtfs/raw/refs/heads/master/output/gtfs/ro-ratbv.zip`,
+publicată pe [pagina feedului RATBV din Transitland](https://www.transit.land/feeds/f-ratbv~ro).
+Este un feed comunitar neoficial (licență indicată: ODbL-1.0), nu o sursă
+oficială RATBV. La fiecare build se descarcă versiunea curentă; dacă descărcarea
+eșuează, build-ul se oprește în loc să afișeze în tăcere date fictive. Mini-feedul
+este numai pentru dezvoltare și teste explicite.
 
 Rulare manuală:
 
@@ -65,15 +91,24 @@ corepack yarn build:gtfs
 
 Rezultatul se scrie în `public/data/`: rute, stații, forme, indexuri
 linie/stație, informații despre feed și pachetul de rutare cu nume care includ
-hash. `manifest.json` indică fișierul curent pentru fiecare categorie. Scriptul
+hash. `manifest.json` indică fișierul curent pentru fiecare categorie. După
+scrierea manifestului, scriptul șterge versiunile hash vechi ale acestor categorii
+care nu mai sunt referite; fișierele necunoscute sunt păstrate. Scriptul
 raportează problemele de calitate; fișiere critice lipsă sau feed gol opresc
 build-ul. Pachetul de rutare este măsurat atât necomprimat, cât și comprimat cu
 gzip.
 
-Pentru actualizare în Netlify, configurează `GTFS_URL` numai după ce ai confirmat
-arhiva și dreptul de utilizare. Un build zilnic nu este activat automat. Folosește
-un build hook programat doar după ce automatizarea verifică dacă conținutul
-feedului s-a schimbat; planul Netlify gratuit are limite de minute/build-uri.
+Pentru actualizare în Netlify, feedul implicit se descarcă la build. Poți configura
+`GTFS_URL` pentru o arhivă verificată diferită. Netlify nu programează singur
+build-uri zilnice; automatizarea opțională de mai jos verifică întâi dacă datele
+s-au schimbat, ca să nu declanșeze deploy-uri fără rost.
+
+Workflow-ul `.github/workflows/update-ratbv-gtfs.yml` verifică feedul zilnic la
+03:00 UTC și poate fi pornit manual din GitHub Actions. Dacă fișierele din
+`public/data/` s-au schimbat, face commit și push pe `master`; fără schimbări nu
+creează commit. Push-ul declanșează redeploy Netlify dacă repository-ul este
+conectat la site. Workflow-ul folosește `GITHUB_TOKEN`; branch protection-ul
+trebuie să permită push-uri de la GitHub Actions.
 
 ## Alerte manuale
 
@@ -165,15 +200,18 @@ mai întâi dacă feedul s-a schimbat.
 
 ## Atribuire și aspecte juridice
 
-Până la confirmarea unui feed oficial, toate datele de dezvoltare sunt marcate
-clar ca fictive/neoficiale. Când sunt folosite date oficiale, menționează
+Feedul comunitar implicit este marcat clar ca neoficial și pagina `/despre`
+afișează sursa, versiunea și valabilitatea importată. Licența indicată de
+Transitland pentru feed este ODbL-1.0; verifică atribuirea și obligațiile
+aplicabile înainte de publicare. Când sunt folosite date oficiale, menționează
 „Date furnizate de RATBV S.A.” cu acordul/licența corespunzătoare. Paginile
 `/confidentialitate` și `/cookies` sunt ciorne vizibile și cer revizuire
 juridică înainte de lansare.
 
 ## Întrebări deschise
 
-- Fișierul GTFS RATBV ZIP și licența/permisiunea de reutilizare.
+- Confirmarea calității și actualității feedului comunitar; acesta nu este un
+  feed oficial RATBV, iar utilizarea lui trebuie să respecte ODbL-1.0.
 - Domeniul public principal pentru canonical, sitemap și redirecționări.
 - Furnizorul de geocodare și termenii lui confirmați pentru utilizarea propusă.
 - Furnizorul și unitățile publicitare; politica de consimțământ/CMP.

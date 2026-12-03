@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const feedLastModified = getFeedInfo().lastModified;
   const lastModified = feedLastModified ? new Date(feedLastModified) : undefined;
+  const stops = getStops();
   const staticPaths = [
     "/",
     "/planificator",
@@ -37,8 +38,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${siteUrl}/orare/${slug}`, ...(lastModified ? { lastModified } : {}) },
       ];
     }),
-    ...getStops().map((stop) => ({
-      url: `${siteUrl}/statii/${stopSlug(stop)}`,
+    ...stops.map((stop) => ({
+      url: `${siteUrl}/statii/${stopSlug(stop, stops)}`,
       ...(lastModified ? { lastModified } : {}),
     })),
   ];

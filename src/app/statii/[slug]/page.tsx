@@ -5,12 +5,14 @@ import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { FavoriteToggle } from "@/components/favorite-toggle";
 
 export function generateStaticParams() {
-  return getStops().map((stop) => ({ slug: stopSlug(stop) }));
+  const stops = getStops();
+  return stops.map((stop) => ({ slug: stopSlug(stop, stops) }));
 }
 
 export function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   return params.then(({ slug }) => {
-    const stop = getStops().find((item) => stopSlug(item) === slug);
+    const stops = getStops();
+    const stop = stops.find((item) => stopSlug(item, stops) === slug);
     if (!stop) return {};
     return pageMetadata({
       title: `Stația ${stop.name} Brașov: linii și orar RATBV`,
@@ -22,7 +24,8 @@ export function generateMetadata({ params }: { params: Promise<{ slug: string }>
 
 export default async function StopDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const stop = getStops().find((item) => stopSlug(item) === slug);
+  const stops = getStops();
+  const stop = stops.find((item) => stopSlug(item, stops) === slug);
   if (!stop) notFound();
   const routes = getRoutes();
   const routing = getRoutingPackage();
@@ -113,7 +116,7 @@ export default async function StopDetailPage({ params }: { params: Promise<{ slu
           <ul className="space-y-2">
             {nearby.map(({ stop: candidate, distance }) => (
               <li key={candidate.id}>
-                <Link className="underline" href={`/statii/${stopSlug(candidate)}`}>{candidate.name}</Link>
+                <Link className="underline" href={`/statii/${stopSlug(candidate, routing.stops)}`}>{candidate.name}</Link>
                 <span className="ml-2 text-sm text-muted-foreground">{Math.round(distance)} m</span>
               </li>
             ))}

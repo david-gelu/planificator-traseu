@@ -28,6 +28,24 @@ export default async function TimetableDetailPage({ params }: { params: Promise<
   const { slug } = await params;
   const route = getRoutes().find((item) => routeSlug(item) === slug);
   if (!route) notFound();
+  const routing = getRoutingPackage();
+  const trips = routing.trips
+    .filter((trip) => trip.routeId === route.id && trip.stopTimes.length > 0)
+    .map((trip) => ({
+      directionId: trip.directionId,
+      serviceId: trip.serviceId,
+      departureTime: trip.stopTimes[0],
+    }));
+  const serviceIds = new Set(trips.map((trip) => trip.serviceId));
+  const timetable = {
+    trips,
+    serviceDates: Object.fromEntries(
+      Array.from(serviceIds, (serviceId) => [
+        serviceId,
+        routing.serviceDates[serviceId] ?? [],
+      ]),
+    ),
+  };
 
   return (
     <article className="mx-auto max-w-5xl px-4 py-8">
@@ -38,7 +56,7 @@ export default async function TimetableDetailPage({ params }: { params: Promise<
       ])} />
       <h1 className="mb-2 text-3xl font-bold">Orar linia {route.shortName}</h1>
       <p className="mb-6 text-muted-foreground">{route.name}</p>
-      <TimetableTable route={route} routing={getRoutingPackage()} />
+      <TimetableTable timetable={timetable} />
     </article>
   );
 }

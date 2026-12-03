@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { GtfsRoute, RoutingPackage } from "@/lib/data";
+import { useEffect } from "react";
+import { getDeparturesForDate, type TimetableData } from "@/lib/timetable";
 import {
   Table,
   TableBody,
@@ -20,30 +21,40 @@ import {
 } from "@/components/ui/select";
 
 export function TimetableTable({
-  route,
-  routing,
+  timetable,
 }: {
-  route: GtfsRoute;
-  routing: RoutingPackage;
+  timetable: TimetableData;
 }) {
-  const [date, setDate] = useState("2026-12-03");
+  const [date, setDate] = useState("");
   const [direction, setDirection] = useState(0);
 
+  useEffect(() => {
+    const now = new Date();
+    const today = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-");
+    const timer = window.setTimeout(() => setDate(today), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const dayType = useMemo(() => {
+    if (!date) return "Selectează data";
     const day = new Date(`${date}T12:00:00`).getDay();
     if (day === 0) return "Duminică / sărbătoare";
     if (day === 6) return "Sâmbătă";
     return "Zi lucrătoare";
   }, [date]);
 
-  const trips = routing.trips.filter(
-    (trip) => trip.routeId === route.id && trip.directionId === direction,
+  const departures = useMemo(
+    () => getDeparturesForDate(timetable, direction, date),
+    [timetable, direction, date],
   );
 
   const rows = useMemo(() => {
     const minutesByHour = new Map<number, number[]>();
-    trips.forEach((trip) => {
-      const departure = trip.stopTimes[0];
+    departures.forEach((departure) => {
       const hour = Math.floor(departure / 3600);
       const minute = Math.floor((departure % 3600) / 60);
       const list = minutesByHour.get(hour) ?? [];
@@ -56,7 +67,7 @@ export function TimetableTable({
         hour,
         minutes: Array.from(new Set(minutes)).sort((a, b) => a - b),
       }));
-  }, [trips]);
+  }, [departures]);
 
   return (
     <div>
@@ -117,7 +128,9 @@ export function TimetableTable({
         </Table>
       </div>
       {rows.length === 0 && (
-        <p className="mt-4 text-muted-foreground">Nu există plecări pentru acest sens în mini-feedul de dezvoltare.</p>
+        <p className="mt-4 text-muted-foreground">
+          Nu există plecări active pentru sensul și data selectate în feedul GTFS.
+        </p>
       )}
     </div>
   );
