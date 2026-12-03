@@ -1,35 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-
-const COOKIE_CONSENT_KEY = "cookie_consent";
+import { useCookieConsent } from "@/components/cookie-consent-provider";
 
 export function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+  const { consent, decide } = useCookieConsent();
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        setVisible(localStorage.getItem(COOKIE_CONSENT_KEY) === null);
-      } catch {
-        setVisible(true);
-      }
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  function accept(value: "acceptat" | "respinse") {
-    try {
-      localStorage.setItem(COOKIE_CONSENT_KEY, value);
-    } catch {
-      // Consent remains visible only for this session.
-    }
-    setVisible(false);
-  }
-
-  if (!visible) return null;
+  if (consent !== null) return null;
 
   return (
     <div
@@ -42,10 +19,10 @@ export function CookieBanner() {
         cookie-uri pentru reclame.
       </p>
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => accept("respinse")}>
+        <Button variant="outline" onClick={() => decide(false)}>
           Doar necesare
         </Button>
-        <Button onClick={() => accept("acceptat")}>Acceptă</Button>
+        <Button onClick={() => decide(true)}>Acceptă</Button>
       </div>
     </div>
   );

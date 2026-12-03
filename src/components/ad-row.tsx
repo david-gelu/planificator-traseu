@@ -1,7 +1,10 @@
 "use client";
 
+import { useCookieConsent } from "@/components/cookie-consent-provider";
+
 function AdSlot({ label }: { label: string }) {
   const adsEnabled = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
+  const { consent } = useCookieConsent();
 
   if (!adsEnabled) {
     return (
@@ -14,7 +17,12 @@ function AdSlot({ label }: { label: string }) {
     );
   }
 
-  return <div data-ad-slot={label} className="h-full min-h-16" />;
+  return (
+    <div
+      data-ad-slot={consent === "accepted" ? label : undefined}
+      className="h-full min-h-16"
+    />
+  );
 }
 
 export function AdRow({ position }: { position: "sus" | "jos" }) {

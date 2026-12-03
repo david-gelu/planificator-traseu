@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import AdmZip from "adm-zip";
@@ -155,7 +155,11 @@ Date comunitare neoficiale,https://www.transit.land/feeds/f-ratbv~ro,ro,20260101
   ]);
 }
 
-async function loadFeed(): Promise<{ files: Map<string, string>; source: string }> {
+async function loadFeed(): Promise<{
+  files: Map<string, string>;
+  source: string;
+  lastModified: string | null;
+}> {
   const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const localZip = join(projectRoot, "data", "gtfs", "ratbv.zip");
 
@@ -166,6 +170,9 @@ async function loadFeed(): Promise<{ files: Map<string, string>; source: string 
     return {
       files: new Map(zip.getEntries().filter((entry) => !entry.isDirectory).map((entry) => [entry.entryName, zip.readAsText(entry)])),
       source: process.env.GTFS_URL,
+      lastModified: response.headers.get("last-modified")
+        ? new Date(response.headers.get("last-modified")!).toISOString()
+        : null,
     };
   }
 
@@ -174,10 +181,15 @@ async function loadFeed(): Promise<{ files: Map<string, string>; source: string 
     return {
       files: new Map(zip.getEntries().filter((entry) => !entry.isDirectory).map((entry) => [entry.entryName, zip.readAsText(entry)])),
       source: localZip,
+      lastModified: statSync(localZip).mtime.toISOString(),
     };
   }
 
-  return { files: miniFeed(), source: "mini-feed fictiv inclus în scripts/build-gtfs.ts" };
+  return {
+    files: miniFeed(),
+    source: "mini-feed fictiv inclus în scripts/build-gtfs.ts",
+    lastModified: null,
+  };
 }
 
 function activeWeekdays(calendar: CsvRow[], date: string): boolean {
@@ -190,7 +202,7 @@ function activeWeekdays(calendar: CsvRow[], date: string): boolean {
 }
 
 async function main() {
-  const { files, source } = await loadFeed();
+  const { files, source, lastModified } = await loadFeed();
   const required = ["routes.txt", "stops.txt", "trips.txt", "stop_times.txt"];
   const missing = required.filter((file) => !files.has(file));
   if (missing.length) throw new Error(`Fișiere GTFS lipsă: ${missing.join(", ")}`);
@@ -353,6 +365,7 @@ async function main() {
     startDate: feedInfoRows[0]?.feed_start_date ?? null,
     endDate: feedInfoRows[0]?.feed_end_date ?? null,
     version: feedInfoRows[0]?.feed_version ?? "fără versiune",
+    lastModified,
   };
 
   const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");

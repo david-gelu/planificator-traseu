@@ -1,6 +1,7 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+export { routeSlug, stopSlug } from "./slugs";
 
 export interface GtfsRoute {
   id: string;
@@ -48,6 +49,17 @@ export interface RoutingPackage {
   serviceDates: Record<string, string[]>;
 }
 
+export interface FeedInfo {
+  source: string;
+  publisher: string;
+  publisherUrl: string | null;
+  language: string;
+  startDate: string | null;
+  endDate: string | null;
+  version: string;
+  lastModified: string | null;
+}
+
 function manifest() {
   const path = join(process.cwd(), "public", "data", "manifest.json");
   return JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
@@ -73,20 +85,7 @@ export function getRoutingPackage() {
   return readManifestKey<RoutingPackage>("routing");
 }
 
-export function routeSlug(route: GtfsRoute) {
-  return route.shortName
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+export function getFeedInfo() {
+  return readManifestKey<FeedInfo>("feed-info");
 }
 
-export function stopSlug(stop: GtfsStop) {
-  return stop.name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}

@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { getRoutingPackage, getRoutes, getStops } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
 const NetworkMap = dynamic(
   () => import("@/components/network-map").then((module) => module.NetworkMap),
   { loading: () => <div className="h-[400px] animate-pulse rounded-lg border bg-slate-100" /> },
 );
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Harta rețelei RATBV",
   description: "Vizualizează liniile și stațiile RATBV pe hartă.",
-};
+  path: "/harta",
+});
 
 export default function MapPage() {
   return (

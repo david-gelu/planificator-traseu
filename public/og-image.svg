@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f0f9ff"/>
+  <path d="M0 470h1200v160H0z" fill="#075985"/>
+  <path d="M120 405c130-190 250-190 380 0s250 190 380 0 180-130 260-55" fill="none" stroke="#0284c7" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="120" cy="405" r="28" fill="#fff" stroke="#075985" stroke-width="12"/>
+  <circle cx="500" cy="405" r="28" fill="#fff" stroke="#075985" stroke-width="12"/>
+  <circle cx="880" cy="405" r="28" fill="#fff" stroke="#075985" stroke-width="12"/>
+  <text x="80" y="185" fill="#0c4a6e" font-family="Arial, sans-serif" font-size="68" font-weight="700">Planificator traseu</text>
+  <text x="80" y="270" fill="#0c4a6e" font-family="Arial, sans-serif" font-size="54">Brașov · RATBV</text>
+  <text x="80" y="565" fill="#fff" font-family="Arial, sans-serif" font-size="30">Transport public în Brașov și Zona Metropolitană</text>
+</svg>

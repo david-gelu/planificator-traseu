@@ -1,16 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/seo";
+import { getRoutes, routeSlug } from "@/lib/data";
+import { alerts } from "@/lib/alerts";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Acasă",
-  description:
-    "Caută trasee RATBV în Brașov și planifică călătoria de la stație la stație.",
-};
+  description: "Caută trasee RATBV în Brașov și planifică o călătorie.",
+  path: "/",
+});
 
 export default function Home() {
+  const popularRoutes = getRoutes().slice(0, 4);
+  const activeAlerts = alerts.filter((alert) => !alert.draft);
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-8">
       <section className="mb-8">
@@ -36,6 +41,37 @@ export default function Home() {
           </form>
         </CardContent>
       </Card>
+
+      <section className="mb-8">
+        <h2 className="mb-3 text-xl font-semibold">Linii populare</h2>
+        <div className="flex flex-wrap gap-2">
+          {popularRoutes.map((route) => (
+            <Link
+              key={route.id}
+              href={`/linii/${routeSlug(route)}`}
+              className="rounded-full px-4 py-2 font-semibold text-white"
+              style={{ backgroundColor: route.color }}
+            >
+              Linia {route.shortName}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-8">
+        <h2 className="mb-3 text-xl font-semibold">Alerte active</h2>
+        {activeAlerts.length ? (
+          <ul className="grid gap-2">
+            {activeAlerts.map((alert) => (
+              <li key={alert.id} className="rounded-lg border border-amber-300 bg-amber-50 p-3">
+                <Link href="/alerte" className="font-semibold underline">{alert.title}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nu sunt alerte active publicate.</p>
+        )}
+      </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

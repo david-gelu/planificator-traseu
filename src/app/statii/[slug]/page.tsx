@@ -1,20 +1,22 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRoutingPackage, getRoutes, getStops, routeSlug, stopSlug } from "@/lib/data";
+import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
+import { FavoriteToggle } from "@/components/favorite-toggle";
 
 export function generateStaticParams() {
   return getStops().map((stop) => ({ slug: stopSlug(stop) }));
 }
 
-export function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   return params.then(({ slug }) => {
     const stop = getStops().find((item) => stopSlug(item) === slug);
     if (!stop) return {};
-    return {
+    return pageMetadata({
       title: `Stația ${stop.name} Brașov: linii și orar RATBV`,
       description: `Liniile RATBV care opresc la stația ${stop.name}, prima și ultima cursă orientativă.`,
-    };
+      path: `/statii/${slug}`,
+    });
   });
 }
 
@@ -57,8 +59,31 @@ export default async function StopDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8">
+      <JsonLd value={{
+        "@context": "https://schema.org",
+        "@type": "BusStop",
+        name: stop.name,
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: stop.lat,
+          longitude: stop.lon,
+        },
+        ...(process.env.NEXT_PUBLIC_SITE_URL
+          ? {
+              url: `${process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}/statii/${slug}`,
+            }
+          : {}),
+      }} />
+      <JsonLd value={breadcrumbJsonLd([
+        { name: "Acasă", path: "/" },
+        { name: "Stații", path: "/statii" },
+        { name: stop.name, path: `/statii/${slug}` },
+      ])} />
       <h1 className="mb-2 text-3xl font-bold">{stop.name}</h1>
       <p className="mb-6 text-muted-foreground">Stație RATBV în Brașov</p>
+      <div className="mb-6">
+        <FavoriteToggle kind="stops" id={stop.id} />
+      </div>
       <section className="mb-8 rounded-lg border p-4">
         <h2 className="mb-3 text-xl font-semibold">Linii care opresc aici</h2>
         <div className="flex flex-wrap gap-2">

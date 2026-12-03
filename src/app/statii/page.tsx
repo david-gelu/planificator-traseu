@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getStops, stopSlug } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Stații RATBV în Brașov",
   description: "Caută stațiile RATBV și liniile care opresc în zonă.",
-};
+  path: "/statii",
+});
 
 export default function StopsPage() {
   const stops = getStops();

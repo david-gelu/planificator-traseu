@@ -1,0 +1,45 @@
+import type { MetadataRoute } from "next";
+import { getFeedInfo, getRoutes, getStops, routeSlug, stopSlug } from "@/lib/data";
+
+export const dynamic = "force-static";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  if (!siteUrl) {
+    console.warn("NEXT_PUBLIC_SITE_URL lipsește; sitemap-ul va fi gol până la configurarea domeniului.");
+    return [];
+  }
+
+  const feedLastModified = getFeedInfo().lastModified;
+  const lastModified = feedLastModified ? new Date(feedLastModified) : undefined;
+  const staticPaths = [
+    "/",
+    "/planificator",
+    "/harta",
+    "/linii",
+    "/statii",
+    "/orare",
+    "/alerte",
+    "/despre",
+    "/confidentialitate",
+    "/cookies",
+  ];
+
+  return [
+    ...staticPaths.map((path) => ({
+      url: `${siteUrl}${path}`,
+      ...(lastModified ? { lastModified } : {}),
+    })),
+    ...getRoutes().flatMap((route) => {
+      const slug = routeSlug(route);
+      return [
+        { url: `${siteUrl}/linii/${slug}`, ...(lastModified ? { lastModified } : {}) },
+        { url: `${siteUrl}/orare/${slug}`, ...(lastModified ? { lastModified } : {}) },
+      ];
+    }),
+    ...getStops().map((stop) => ({
+      url: `${siteUrl}/statii/${stopSlug(stop)}`,
+      ...(lastModified ? { lastModified } : {}),
+    })),
+  ];
+}

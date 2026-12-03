@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getRoutes, routeSlug } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Linii RATBV în Brașov",
   description: "Lista liniilor RATBV, traseele și stațiile lor.",
-};
+  path: "/linii",
+});
 
 export default function LinesPage() {
   const routes = getRoutes();

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { AddressGeocoder } from "@/components/address-geocoder";
 import {
   Select,
   SelectContent,
@@ -20,11 +21,6 @@ interface RoutingWorker extends Worker {
     journeys?: Journey[];
     error?: string;
   }>) => void) | null;
-}
-
-interface PhotonFeature {
-  geometry: { coordinates: [number, number] };
-  properties: { name?: string; street?: string; city?: string };
 }
 
 function decodePolyline(encoded: string) {
@@ -136,15 +132,13 @@ export function JourneyPlanner() {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [time, setTime] = useState(() => {
     const now = new Date();
-    return `${String(now.getHours()).padStart(2, "0")}:${String(Math.ceil(now.getMinutes() / 5) * 5 % 60).padStart(2, "0")}`;
+    now.setMinutes(Math.ceil(now.getMinutes() / 5) * 5, 0, 0);
+    return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   });
   const [mode, setMode] = useState<"depart-at" | "arrive-by">("depart-at");
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [geocodeQuery, setGeocodeQuery] = useState("");
-  const [geocodeResults, setGeocodeResults] = useState<PhotonFeature[]>([]);
-  const [geocodeError, setGeocodeError] = useState("");
   const workerRef = useRef<RoutingWorker | null>(null);
   const requestId = useRef(0);
 
@@ -176,34 +170,6 @@ export function JourneyPlanner() {
       workerRef.current = null;
     };
   }, []);
-
-  useEffect(() => {
-    const query = geocodeQuery.trim();
-    if (query.length < 3) return;
-
-    const timer = window.setTimeout(() => {
-      const baseUrl = process.env.NEXT_PUBLIC_GEOCODER_URL ?? "https://photon.komoot.io/api/";
-      const url = new URL(baseUrl);
-      url.searchParams.set("q", query);
-      url.searchParams.set("limit", "5");
-      url.searchParams.set("lang", "ro");
-
-      fetch(url)
-        .then((response) => {
-          if (!response.ok) throw new Error(`Geocodarea a răspuns cu HTTP ${response.status}.`);
-          return response.json() as Promise<{ features: PhotonFeature[] }>;
-        })
-        .then((result) => {
-          setGeocodeResults(result.features ?? []);
-          setGeocodeError("");
-        })
-        .catch((cause: unknown) => {
-          setGeocodeError(cause instanceof Error ? cause.message : "Geocodarea a eșuat.");
-        });
-    }, 400);
-
-    return () => window.clearTimeout(timer);
-  }, [geocodeQuery]);
 
   const stops: GtfsStop[] = routing?.stops ?? [];
   const routes: GtfsRoute[] = routing?.routes ?? [];
@@ -285,19 +251,25 @@ export function JourneyPlanner() {
     );
   }
 
-  function chooseAddress(feature: PhotonFeature) {
+  function chooseAddress(
+    point: { lat: number; lon: number },
+    target: "origin" | "destination",
+  ) {
     if (!routing) return;
-    const [lon, lat] = feature.geometry.coordinates;
     const closest = routing.stops
       .map((stop) => ({
         stop,
         distance:
-          Math.hypot((stop.lat - lat) * 111000, (stop.lon - lon) * 75000),
+          Math.hypot(
+            (stop.lat - point.lat) * 111000,
+            (stop.lon - point.lon) * 75000,
+          ),
       }))
       .sort((a, b) => a.distance - b.distance)[0];
-    if (closest) setOriginId(closest.stop.id);
-    setGeocodeQuery("");
-    setGeocodeResults([]);
+    if (closest) {
+      if (target === "origin") setOriginId(closest.stop.id);
+      else setDestinationId(closest.stop.id);
+    }
   }
 
   return (
@@ -368,30 +340,15 @@ export function JourneyPlanner() {
             </Button>
             <Button type="button" variant="outline" onClick={useGps}>Folosește locația mea</Button>
           </div>
-          <div className="grid gap-2 md:col-span-2">
-            <label htmlFor="address-search" className="text-sm font-medium">Caută o adresă</label>
-            <Input
-              id="address-search"
-              value={geocodeQuery}
-              onChange={(event) => setGeocodeQuery(event.target.value)}
-              placeholder="Introdu cel puțin 3 caractere"
+          <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
+            <AddressGeocoder
+              label="plecare"
+              onChoose={(point) => chooseAddress(point, "origin")}
             />
-            {geocodeQuery.trim().length >= 3 && geocodeResults.length > 0 && (
-              <ul className="rounded-md border" aria-label="Rezultate pentru adresă">
-                {geocodeResults.map((feature, index) => (
-                  <li key={`${feature.geometry.coordinates.join(",")}-${index}`}>
-                    <button
-                      type="button"
-                      className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                      onClick={() => chooseAddress(feature)}
-                    >
-                      {[feature.properties.name, feature.properties.street, feature.properties.city].filter(Boolean).join(", ")}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {geocodeError && <p role="alert" className="text-sm text-destructive">{geocodeError}</p>}
+            <AddressGeocoder
+              label="destinație"
+              onChoose={(point) => chooseAddress(point, "destination")}
+            />
           </div>
         </CardContent>
       </Card>

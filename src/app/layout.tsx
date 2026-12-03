@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AdRow } from "@/components/ad-row";
 import { CookieBanner } from "@/components/cookie-banner";
+import { SiteJsonLd } from "@/components/site-json-ld";
+import { CookieConsentProvider } from "@/components/cookie-consent-provider";
+import { PwaRegistrar } from "@/components/pwa-registrar";
 import {
   SidebarInset,
   SidebarProvider,
@@ -34,6 +37,31 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  openGraph: {
+    type: "website",
+    locale: "ro_RO",
+    siteName: "Planificator traseu Brașov",
+    title: "Planificator traseu Brașov",
+    description:
+      "Planifică călătorii cu RATBV în Brașov și Zona Metropolitană.",
+    images: process.env.NEXT_PUBLIC_SITE_URL
+      ? [
+          {
+            url: "/og-image.svg",
+            width: 1200,
+            height: 630,
+            alt: "Planificator traseu Brașov",
+          },
+        ]
+      : [],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Planificator traseu Brașov",
+    description:
+      "Planifică călătorii cu RATBV în Brașov și Zona Metropolitană.",
+    images: process.env.NEXT_PUBLIC_SITE_URL ? ["/og-image.svg"] : [],
+  },
 };
 
 export const viewport: Viewport = {
@@ -47,22 +75,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <TooltipProvider>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset className="min-w-0">
-              <AdRow position="sus" />
-              <header className="sticky top-0 z-30 flex h-12 items-center border-b bg-background/95 px-3 backdrop-blur md:hidden">
-                <SidebarTrigger aria-label="Deschide meniul" />
-              </header>
-              <main className="min-h-[calc(100dvh-10dvh*2-3rem)]">
-                {children}
-              </main>
-              <AdRow position="jos" />
-            </SidebarInset>
-          </SidebarProvider>
-          <CookieBanner />
-        </TooltipProvider>
+        <SiteJsonLd />
+        <CookieConsentProvider>
+          <TooltipProvider>
+            <SidebarProvider>
+              <AppSidebar />
+              <SidebarInset className="min-w-0">
+                <AdRow position="sus" />
+                <header className="sticky top-0 z-30 flex h-12 items-center border-b bg-background/95 px-3 backdrop-blur md:hidden">
+                  <SidebarTrigger aria-label="Deschide meniul" />
+                </header>
+                <main className="min-h-[calc(100dvh-10dvh*2-3rem)]">
+                  {children}
+                </main>
+                <AdRow position="jos" />
+              </SidebarInset>
+            </SidebarProvider>
+            <CookieBanner />
+          </TooltipProvider>
+        </CookieConsentProvider>
+        <PwaRegistrar />
       </body>
     </html>
   );

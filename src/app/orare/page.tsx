@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getRoutes, routeSlug } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Orare RATBV",
   description: "Alege o linie RATBV și consultă orele de plecare.",
-};
+  path: "/orare",
+});
 
 export default function TimetablesPage() {
   const routes = getRoutes();

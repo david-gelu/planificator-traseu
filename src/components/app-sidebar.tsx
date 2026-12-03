@@ -6,6 +6,7 @@ import {
   Clock3,
   Heart,
   Home,
+  Info,
   Map,
   Megaphone,
   Route,
@@ -32,6 +33,7 @@ const items = [
   { href: "/orare", label: "Orare", icon: Clock3 },
   { href: "/alerte", label: "Alerte", icon: Megaphone },
   { href: "/favorite", label: "Favorite", icon: Heart },
+  { href: "/despre", label: "Despre", icon: Info },
 ];
 
 export function AppSidebar() {
