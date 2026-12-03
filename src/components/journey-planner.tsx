@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { AddressGeocoder } from "@/components/address-geocoder";
+import { Calendar } from "@/components/calendar";
 import {
   Select,
   SelectContent,
@@ -16,11 +17,15 @@ import type { GtfsRoute, GtfsStop, RoutingPackage } from "@/lib/data";
 import type { Journey, JourneyRequest } from "@/lib/raptor";
 
 interface RoutingWorker extends Worker {
-  onmessage: ((event: MessageEvent<{
-    id: number;
-    journeys?: Journey[];
-    error?: string;
-  }>) => void) | null;
+  onmessage:
+    | ((
+        event: MessageEvent<{
+          id: number;
+          journeys?: Journey[];
+          error?: string;
+        }>,
+      ) => void)
+    | null;
 }
 
 function decodePolyline(encoded: string) {
@@ -75,8 +80,10 @@ function JourneyMap({
   const minLon = Math.min(...longitudes);
   const maxLon = Math.max(...longitudes);
   const project = ([lat, lon]: [number, number]) => {
-    const x = maxLon === minLon ? 300 : ((lon - minLon) / (maxLon - minLon)) * 520 + 40;
-    const y = maxLat === minLat ? 200 : ((maxLat - lat) / (maxLat - minLat)) * 330 + 35;
+    const x =
+      maxLon === minLon ? 300 : ((lon - minLon) / (maxLon - minLon)) * 520 + 40;
+    const y =
+      maxLat === minLat ? 200 : ((maxLat - lat) / (maxLat - minLat)) * 330 + 35;
     return [x, y] as [number, number];
   };
   const stopById = new Map(routing.stops.map((stop) => [stop.id, stop]));
@@ -88,7 +95,7 @@ function JourneyMap({
       viewBox="0 0 600 400"
       role="img"
       aria-label="Hartă schematică a călătoriei selectate"
-      className="mt-4 h-auto w-full rounded-lg border bg-sky-50"
+      className="mt-4 h-auto w-full rounded-lg border bg-muted"
     >
       {journey.legs
         .filter((leg) => leg.type === "ride" && leg.geometry)
@@ -116,7 +123,14 @@ function JourneyMap({
           const [x, y] = project([stop.lat, stop.lon]);
           return (
             <g key={stopId}>
-              <circle cx={x} cy={y} r="5" fill="white" stroke="#0f172a" strokeWidth="2" />
+              <circle
+                cx={x}
+                cy={y}
+                r="5"
+                fill="white"
+                stroke="#0f172a"
+                strokeWidth="2"
+              />
               <title>{stop.name}</title>
             </g>
           );
@@ -129,11 +143,10 @@ export function JourneyPlanner() {
   const [routing, setRouting] = useState<RoutingPackage | null>(null);
   const [originId, setOriginId] = useState("");
   const [destinationId, setDestinationId] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [time, setTime] = useState(() => {
+  const [departureDateTime, setDepartureDateTime] = useState(() => {
     const now = new Date();
     now.setMinutes(Math.ceil(now.getMinutes() / 5) * 5, 0, 0);
-    return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    return now;
   });
   const [mode, setMode] = useState<"depart-at" | "arrive-by">("depart-at");
   const [journeys, setJourneys] = useState<Journey[]>([]);
@@ -146,14 +159,20 @@ export function JourneyPlanner() {
     let cancelled = false;
     fetch("/data/manifest.json")
       .then((response) => {
-        if (!response.ok) throw new Error(`Nu s-a putut încărca indexul de date (${response.status}).`);
+        if (!response.ok)
+          throw new Error(
+            `Nu s-a putut încărca indexul de date (${response.status}).`,
+          );
         return response.json() as Promise<Record<string, string>>;
       })
       .then(async (manifest) => {
         const path = manifest.routing;
         if (!path) throw new Error("Pachetul de rutare nu este publicat.");
         const response = await fetch(path);
-        if (!response.ok) throw new Error(`Nu s-a putut încărca pachetul de rutare (${response.status}).`);
+        if (!response.ok)
+          throw new Error(
+            `Nu s-a putut încărca pachetul de rutare (${response.status}).`,
+          );
         const data = (await response.json()) as RoutingPackage;
         if (!cancelled) {
           setRouting(data);
@@ -162,7 +181,12 @@ export function JourneyPlanner() {
         }
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "Nu s-au putut încărca datele.");
+        if (!cancelled)
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Nu s-au putut încărca datele.",
+          );
       });
     return () => {
       cancelled = true;
@@ -190,19 +214,23 @@ export function JourneyPlanner() {
     setBusy(true);
     try {
       if (!workerRef.current) {
-        workerRef.current = new Worker(
-          "/workers/raptor.js",
-          { type: "module" },
-        ) as RoutingWorker;
+        workerRef.current = new Worker("/workers/raptor.js", {
+          type: "module",
+        }) as RoutingWorker;
       }
       const worker = workerRef.current;
       const id = ++requestId.current;
-      const departureTime = time.split(":").map(Number);
       const request: JourneyRequest = {
         origin: { lat: origin.lat, lon: origin.lon },
         destination: { lat: destination.lat, lon: destination.lon },
-        date: date.replaceAll("-", ""),
-        timeSeconds: (departureTime[0] ?? 0) * 3600 + (departureTime[1] ?? 0) * 60,
+        date: [
+          departureDateTime.getFullYear(),
+          String(departureDateTime.getMonth() + 1).padStart(2, "0"),
+          String(departureDateTime.getDate()).padStart(2, "0"),
+        ].join(""),
+        timeSeconds:
+          departureDateTime.getHours() * 3600 +
+          departureDateTime.getMinutes() * 60,
         mode,
         windowMinutes: 60,
         maxTransfers: 4,
@@ -216,11 +244,16 @@ export function JourneyPlanner() {
           if (event.data.error) reject(new Error(event.data.error));
           else resolve();
         };
-        worker.onerror = () => reject(new Error("Worker-ul de planificare a eșuat."));
+        worker.onerror = () =>
+          reject(new Error("Worker-ul de planificare a eșuat."));
         worker.postMessage({ id, data: routing, request });
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Planificarea călătoriei a eșuat.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Planificarea călătoriei a eșuat.",
+      );
     } finally {
       setBusy(false);
     }
@@ -237,16 +270,18 @@ export function JourneyPlanner() {
         const closest = routing.stops
           .map((stop) => ({
             stop,
-            distance:
-              Math.hypot(
-                (stop.lat - position.coords.latitude) * 111000,
-                (stop.lon - position.coords.longitude) * 75000,
-              ),
+            distance: Math.hypot(
+              (stop.lat - position.coords.latitude) * 111000,
+              (stop.lon - position.coords.longitude) * 75000,
+            ),
           }))
           .sort((a, b) => a.distance - b.distance)[0];
         if (closest) setOriginId(closest.stop.id);
       },
-      () => setError("Nu s-a putut obține locația. Verifică permisiunile browserului."),
+      () =>
+        setError(
+          "Nu s-a putut obține locația. Verifică permisiunile browserului.",
+        ),
       { enableHighAccuracy: false, timeout: 10000 },
     );
   }
@@ -259,11 +294,10 @@ export function JourneyPlanner() {
     const closest = routing.stops
       .map((stop) => ({
         stop,
-        distance:
-          Math.hypot(
-            (stop.lat - point.lat) * 111000,
-            (stop.lon - point.lon) * 75000,
-          ),
+        distance: Math.hypot(
+          (stop.lat - point.lat) * 111000,
+          (stop.lon - point.lon) * 75000,
+        ),
       }))
       .sort((a, b) => a.distance - b.distance)[0];
     if (closest) {
@@ -283,49 +317,62 @@ export function JourneyPlanner() {
           <CardTitle>Detaliile călătoriei</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <label className="grid gap-2 text-sm font-medium">
-            Plecare
+          <div className="grid gap-2 text-sm font-medium">
+            <Label htmlFor="journey-origin">Plecare</Label>
             <Select value={originId} onValueChange={setOriginId}>
-              <SelectTrigger aria-label="Stația de plecare">
+              <SelectTrigger id="journey-origin" aria-label="Stația de plecare">
                 <SelectValue placeholder="Alege stația de plecare" />
               </SelectTrigger>
               <SelectContent>
                 {stops.map((stop) => (
-                  <SelectItem key={stop.id} value={stop.id}>{stop.name}</SelectItem>
+                  <SelectItem key={stop.id} value={stop.id}>
+                    {stop.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-          </label>
-          <label className="grid gap-2 text-sm font-medium">
-            Destinație
+          </div>
+          <div className="grid gap-2 text-sm font-medium">
+            <Label htmlFor="journey-destination">Destinație</Label>
             <Select value={destinationId} onValueChange={setDestinationId}>
-              <SelectTrigger aria-label="Stația de destinație">
+              <SelectTrigger
+                id="journey-destination"
+                aria-label="Stația de destinație"
+              >
                 <SelectValue placeholder="Alege destinația" />
               </SelectTrigger>
               <SelectContent>
                 {stops.map((stop) => (
-                  <SelectItem key={stop.id} value={stop.id}>{stop.name}</SelectItem>
+                  <SelectItem key={stop.id} value={stop.id}>
+                    {stop.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-          </label>
-          <label className="grid gap-2 text-sm font-medium">
-            Dată
-            <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-          </label>
-          <label className="grid gap-2 text-sm font-medium">
-            Oră
-            <Input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
-          </label>
-          <label className="grid gap-2 text-sm font-medium md:col-span-2">
-            Mod de călătorie
+          </div>
+          <div className="grid gap-2 text-sm font-medium">
+            <Label htmlFor="journey-date-time">Dată și oră</Label>
+            <Calendar
+              id="journey-date-time"
+              ariaLabel="Selectează data și ora plecării"
+              value={departureDateTime}
+              onChange={(value) => {
+                if (value instanceof Date) setDepartureDateTime(value);
+              }}
+              showTime
+              desc="Alege momentul plecării pentru planificarea traseului."
+            />
+          </div>
+          <div className="grid gap-2 text-sm font-medium md:col-span-2">
+            <Label htmlFor="journey-mode">Mod de călătorie</Label>
             <Select
               value={mode}
               onValueChange={(value) => {
-                if (value === "depart-at" || value === "arrive-by") setMode(value);
+                if (value === "depart-at" || value === "arrive-by")
+                  setMode(value);
               }}
             >
-              <SelectTrigger aria-label="Mod de călătorie">
+              <SelectTrigger id="journey-mode" aria-label="Mod de călătorie">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -333,12 +380,14 @@ export function JourneyPlanner() {
                 <SelectItem value="arrive-by">Ajung până la</SelectItem>
               </SelectContent>
             </Select>
-          </label>
+          </div>
           <div className="flex flex-wrap gap-2 md:col-span-2">
             <Button type="button" onClick={search} disabled={busy || !routing}>
               {busy ? "Se caută..." : "Caută variante"}
             </Button>
-            <Button type="button" variant="outline" onClick={useGps}>Folosește locația mea</Button>
+            <Button type="button" variant="outline" onClick={useGps}>
+              Folosește locația mea
+            </Button>
           </div>
           <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
             <AddressGeocoder
@@ -353,18 +402,34 @@ export function JourneyPlanner() {
         </CardContent>
       </Card>
 
-      {error && <p role="alert" className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="mt-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
+      )}
       {journeys.length > 0 && (
         <section className="mt-8" aria-labelledby="results-heading">
-          <h2 id="results-heading" className="mb-4 text-2xl font-bold">Variante disponibile</h2>
+          <h2 id="results-heading" className="mb-4 text-2xl font-bold">
+            Variante disponibile
+          </h2>
           <div className="grid gap-4">
             {journeys.map((journey, index) => (
-              <Card key={`${journey.departureTime}-${journey.arrivalTime}-${index}`}>
+              <Card
+                key={`${journey.departureTime}-${journey.arrivalTime}-${index}`}
+              >
                 <CardHeader>
                   <CardTitle className="flex flex-wrap items-baseline gap-3">
-                    <span>{formatTime(journey.departureTime)} – {formatTime(journey.arrivalTime)}</span>
+                    <span>
+                      {formatTime(journey.departureTime)} –{" "}
+                      {formatTime(journey.arrivalTime)}
+                    </span>
                     <span className="text-sm font-normal text-muted-foreground">
-                      {journey.transfers === 0 ? "Direct" : `${journey.transfers} schimb`}
+                      {journey.transfers === 0
+                        ? "Direct"
+                        : `${journey.transfers} schimb`}
                     </span>
                     {typeof journey.earlyOrLateMinutes === "number" && (
                       <span className="text-sm font-normal text-muted-foreground">
@@ -378,16 +443,24 @@ export function JourneyPlanner() {
                 <CardContent>
                   <ol className="grid gap-3">
                     {journey.legs.map((leg, legIndex) => {
-                      const fromName = leg.fromStopId === "__origin__"
-                        ? "Origine"
-                        : stops.find((stop) => stop.id === leg.fromStopId)?.name ?? leg.fromStopId;
-                      const toName = leg.toStopId === "__destination__"
-                        ? "Destinație"
-                        : stops.find((stop) => stop.id === leg.toStopId)?.name ?? leg.toStopId;
+                      const fromName =
+                        leg.fromStopId === "__origin__"
+                          ? "Origine"
+                          : (stops.find((stop) => stop.id === leg.fromStopId)
+                              ?.name ?? leg.fromStopId);
+                      const toName =
+                        leg.toStopId === "__destination__"
+                          ? "Destinație"
+                          : (stops.find((stop) => stop.id === leg.toStopId)
+                              ?.name ?? leg.toStopId);
                       return (
-                        <li key={`${leg.type}-${legIndex}`} className="flex gap-3 border-l-2 border-sky-200 pl-3">
+                        <li
+                          key={`${leg.type}-${legIndex}`}
+                          className="flex gap-3 border-l-2 border-primary/30 pl-3"
+                        >
                           <span className="min-w-24 text-sm font-semibold">
-                            {formatTime(leg.departureTime)} – {formatTime(leg.arrivalTime)}
+                            {formatTime(leg.departureTime)} –{" "}
+                            {formatTime(leg.arrivalTime)}
                           </span>
                           <span className="text-sm">
                             {leg.type === "ride"
@@ -408,10 +481,14 @@ export function JourneyPlanner() {
         </section>
       )}
       {routing && journeys.length === 0 && !busy && !error && (
-        <p className="mt-6 text-muted-foreground">Completează căutarea pentru a vedea variante.</p>
+        <p className="mt-6 text-muted-foreground">
+          Completează căutarea pentru a vedea variante.
+        </p>
       )}
       {routing && routes.length === 0 && (
-        <p className="mt-6 text-muted-foreground">Nu există linii în feedul GTFS încărcat.</p>
+        <p className="mt-6 text-muted-foreground">
+          Nu există linii în feedul GTFS încărcat.
+        </p>
       )}
     </div>
   );

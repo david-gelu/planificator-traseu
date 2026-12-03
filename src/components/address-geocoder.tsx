@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface PhotonFeature {
   geometry: { coordinates: [number, number] };
@@ -57,9 +59,9 @@ export function AddressGeocoder({
 
   return (
     <div className="grid gap-2">
-      <label htmlFor={`address-${label}`} className="text-sm font-medium">
+      <Label htmlFor={`address-${label}`} className="text-sm font-medium">
         Caută adresă pentru {label.toLowerCase()}
-      </label>
+      </Label>
       <Input
         id={`address-${label}`}
         value={query}
@@ -70,9 +72,10 @@ export function AddressGeocoder({
         <ul className="rounded-md border" aria-label={`Adrese pentru ${label.toLowerCase()}`}>
           {results.map((feature, index) => (
             <li key={`${feature.geometry.coordinates.join(",")}-${index}`}>
-              <button
+              <Button
                 type="button"
-                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                variant="ghost"
+                className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-sm font-normal whitespace-normal"
                 onClick={() => {
                   const [lon, lat] = feature.geometry.coordinates;
                   onChoose({ lat, lon });
@@ -87,7 +90,7 @@ export function AddressGeocoder({
                 ]
                   .filter(Boolean)
                   .join(", ")}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

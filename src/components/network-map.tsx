@@ -13,9 +13,12 @@ import {
   ZoomControl,
   useMap,
 } from "react-leaflet";
-import type { GtfsRoute, GtfsStop } from "@/lib/data";
+import type { GtfsStop } from "@/lib/data";
+import type { MapDirection, MapPattern, MapRoute } from "@/lib/map-data";
 import { createMapRouteColors } from "@/lib/map-route-colors";
 import { calculateSharedRouteOffsets } from "@/lib/shared-route-offsets";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -24,24 +27,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type MapPattern = {
-  stopIds: string[];
-  headsign: string;
-  geometries: string[];
-};
-
-type MapDirection = {
-  id: number;
-  patterns: MapPattern[];
-};
-
-export type MapRoute = GtfsRoute & {
-  directions: MapDirection[];
-};
+export type { MapRoute } from "@/lib/map-data";
 
 export type NetworkMapProps = {
   routes: MapRoute[];
   stops: GtfsStop[];
+  initialSelectedRouteId?: string;
+  showLegend?: boolean;
 };
 
 type VisiblePattern = {
@@ -243,10 +235,23 @@ function InteractiveRoutePath({
   );
 }
 
-export function NetworkMap({ routes, stops }: NetworkMapProps) {
-  const [selectedRouteIds, setSelectedRouteIds] = useState<string[]>([]);
-  const [selectedDirectionId, setSelectedDirectionId] =
-    useState(ALL_DIRECTIONS);
+export function NetworkMap({
+  routes,
+  stops,
+  initialSelectedRouteId,
+  showLegend = true,
+}: NetworkMapProps) {
+  const initialRoute = routes.find(
+    (route) => route.id === initialSelectedRouteId,
+  );
+  const [selectedRouteIds, setSelectedRouteIds] = useState<string[]>(() =>
+    initialRoute ? [initialRoute.id] : [],
+  );
+  const [selectedDirectionId, setSelectedDirectionId] = useState(
+    initialRoute?.directions[0]
+      ? String(initialRoute.directions[0].id)
+      : ALL_DIRECTIONS,
+  );
   const routeColors = useMemo(() => createMapRouteColors(routes), [routes]);
   const stopsById = useMemo(
     () => new Map(stops.map((stop) => [stop.id, stop])),
@@ -412,10 +417,14 @@ export function NetworkMap({ routes, stops }: NetworkMapProps) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-3">
-        <label className="flex items-center gap-2 text-sm">
-          Linie
+        <div className="flex items-center gap-2 text-sm">
+          <Label htmlFor="network-map-route">Linie</Label>
           <Select value={routeSelectValue} onValueChange={selectRoute}>
-            <SelectTrigger aria-label="Linie" className="min-w-52">
+            <SelectTrigger
+              id="network-map-route"
+              aria-label="Linie"
+              className="min-w-52"
+            >
               <SelectValue placeholder="Alege o linie" />
             </SelectTrigger>
             <SelectContent>
@@ -430,15 +439,18 @@ export function NetworkMap({ routes, stops }: NetworkMapProps) {
               ))}
             </SelectContent>
           </Select>
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          Sens
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <Label htmlFor="network-map-direction">Sens</Label>
           <Select
             value={selectedDirectionId}
             onValueChange={setSelectedDirectionId}
             disabled={!selectedRoute}
           >
-            <SelectTrigger aria-label="Sensul traseului">
+            <SelectTrigger
+              id="network-map-direction"
+              aria-label="Sensul traseului"
+            >
               <SelectValue placeholder="Alege sensul" />
             </SelectTrigger>
             <SelectContent>
@@ -449,10 +461,16 @@ export function NetworkMap({ routes, stops }: NetworkMapProps) {
               ))}
             </SelectContent>
           </Select>
-        </label>
+        </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div
+        className={
+          showLegend
+            ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"
+            : "grid"
+        }
+      >
         <div className="min-w-0 overflow-hidden rounded-lg border">
           <MapContainer
             aria-label="Harta rețelei RATBV"
@@ -541,40 +559,43 @@ export function NetworkMap({ routes, stops }: NetworkMapProps) {
           </MapContainer>
         </div>
 
-        <aside className="rounded-lg border bg-card p-4">
-          <h2 className="mb-1 text-lg font-semibold">Legendă</h2>
-          <p className="mb-3 text-sm text-muted-foreground">
-            {routes.length} linii · selectează una sau mai multe pentru a le
-            evidenția
-          </p>
-          <div className="max-h-[420px] space-y-1 overflow-y-auto pr-2">
-            {routes.map((route) => (
-              <button
-                key={route.id}
-                type="button"
-                aria-label={`Arată linia ${route.shortName} — ${route.name}`}
-                aria-pressed={selectedRouteIds.includes(route.id)}
-                onClick={() => toggleRoute(route.id)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-muted"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid min-w-9 place-items-center rounded-full px-1.5 py-0.5 text-xs font-bold"
-                  style={{
-                    backgroundColor:
-                      routeColors.get(route.id) ?? getRouteColor(route.color),
-                    color: getReadableTextColor(
-                      routeColors.get(route.id) ?? route.color,
-                    ),
-                  }}
+        {showLegend && (
+          <aside className="rounded-lg border bg-card p-4">
+            <h2 className="mb-1 text-lg font-semibold">Legendă</h2>
+            <p className="mb-3 text-sm text-muted-foreground">
+              {routes.length} linii · selectează una sau mai multe pentru a le
+              evidenția
+            </p>
+            <div className="max-h-[420px] space-y-1 overflow-y-auto pr-2">
+              {routes.map((route) => (
+                <Button
+                  key={route.id}
+                  type="button"
+                  variant="ghost"
+                  aria-label={`Arată linia ${route.shortName} — ${route.name}`}
+                  aria-pressed={selectedRouteIds.includes(route.id)}
+                  onClick={() => toggleRoute(route.id)}
+                  className="h-auto w-full justify-start gap-2 rounded-md px-2 py-1.5 text-left text-sm font-normal aria-pressed:bg-muted"
                 >
-                  {route.shortName}
-                </span>
-                <span className="min-w-0 truncate">{route.name}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
+                  <span
+                    aria-hidden="true"
+                    className="grid min-w-9 place-items-center rounded-full px-1.5 py-0.5 text-xs font-bold"
+                    style={{
+                      backgroundColor:
+                        routeColors.get(route.id) ?? getRouteColor(route.color),
+                      color: getReadableTextColor(
+                        routeColors.get(route.id) ?? route.color,
+                      ),
+                    }}
+                  >
+                    {route.shortName}
+                  </span>
+                  <span className="min-w-0 truncate">{route.name}</span>
+                </Button>
+              ))}
+            </div>
+          </aside>
+        )}
       </div>
 
       {selectedRoute ? (
@@ -598,7 +619,7 @@ export function NetworkMap({ routes, stops }: NetworkMapProps) {
                         key={`${stopId}-${index}`}
                         className="flex items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-sm"
                       >
-                        <span className="grid size-5 place-items-center rounded-full bg-sky-100 text-xs font-bold">
+                        <span className="grid size-5 place-items-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
                           {index + 1}
                         </span>
                         {stop.name}

@@ -4,7 +4,8 @@ import { getFeedInfo, getRoutes, getStops } from "@/lib/data";
 
 export const metadata: Metadata = pageMetadata({
   title: "Despre proiect și date",
-  description: "Informații despre proiectul independent și proveniența datelor.",
+  description:
+    "Informații despre proiectul independent și proveniența datelor.",
   path: "/despre",
 });
 
@@ -31,7 +32,7 @@ export default function AboutPage() {
       <p className="mb-4">
         Sursă:{" "}
         <a
-          className="text-sky-700 underline"
+          className="underline"
           href="https://www.transit.land/feeds/f-ratbv~ro"
           rel="noreferrer"
         >
@@ -39,11 +40,7 @@ export default function AboutPage() {
         </a>
         , publicat de comunitatea osm2gtfs. Licența indicată este ODbL-1.0.
       </p>
-      <a
-        className="text-sky-700 underline"
-        href="https://ratbv.ro/"
-        rel="noreferrer"
-      >
+      <a className="underline" href="https://ratbv.ro/" rel="noreferrer">
         Verifică informațiile oficiale pe site-ul RATBV
       </a>
     </article>

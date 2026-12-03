@@ -30,7 +30,10 @@ export default function LinesPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-3 text-sm text-muted-foreground">{route.name}</p>
-              <Link className="font-medium text-sky-700 underline" href={`/linii/${routeSlug(route)}`}>
+              <Link
+                className="font-medium underline"
+                href={`/linii/${routeSlug(route)}`}
+              >
                 Vezi traseul
               </Link>
             </CardContent>

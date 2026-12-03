@@ -1,13 +1,21 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
-type Consent = "necessary" | "accepted" | null;
+type Consent = "general" | "personalized" | null;
 
 interface ConsentContextValue {
   consent: Consent;
   ready: boolean;
-  decide: (accepted: boolean) => void;
+  decide: (choice: Exclude<Consent, null>) => void;
+  openPreferences: () => void;
 }
 
 const ConsentContext = createContext<ConsentContextValue | null>(null);
@@ -25,8 +33,14 @@ export function CookieConsentProvider({
     const timer = window.setTimeout(() => {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored === "acceptat") setConsent("accepted");
-        else if (stored === "respinse") setConsent("necessary");
+        if (stored === "personalizate") setConsent("personalized");
+        else if (
+          stored === "generale" ||
+          stored === "confirmat" ||
+          stored === "acceptat" ||
+          stored === "respinse"
+        )
+          setConsent("general");
       } catch {
         setConsent(null);
       } finally {
@@ -36,22 +50,34 @@ export function CookieConsentProvider({
     return () => window.clearTimeout(timer);
   }, []);
 
-  function decide(accepted: boolean) {
-    const value = accepted ? "acceptat" : "respinse";
+  const decide = useCallback((choice: Exclude<Consent, null>) => {
     try {
-      localStorage.setItem(STORAGE_KEY, value);
+      localStorage.setItem(
+        STORAGE_KEY,
+        choice === "personalized" ? "personalizate" : "generale",
+      );
     } catch {
-      // The decision still applies for this page session.
+      // The choice still applies for this page session.
     }
-    setConsent(accepted ? "accepted" : "necessary");
-  }
+    setConsent(choice);
+  }, []);
 
-  const value = useMemo(() => ({ consent, ready, decide }), [consent, ready]);
-  return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>;
+  const openPreferences = useCallback(() => {
+    setConsent(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ consent, ready, decide, openPreferences }),
+    [consent, ready, decide, openPreferences],
+  );
+  return (
+    <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>
+  );
 }
 
 export function useCookieConsent() {
   const context = useContext(ConsentContext);
-  if (!context) throw new Error("useCookieConsent trebuie folosit în provider.");
+  if (!context)
+    throw new Error("useCookieConsent trebuie folosit în provider.");
   return context;
 }

@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useEffect } from "react";
 import { getDeparturesForDate, type TimetableData } from "@/lib/timetable";
+import { Calendar } from "@/components/calendar";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -11,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -20,11 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export function TimetableTable({
-  timetable,
-}: {
-  timetable: TimetableData;
-}) {
+export function TimetableTable({ timetable }: { timetable: TimetableData }) {
   const [date, setDate] = useState("");
   const [direction, setDirection] = useState(0);
 
@@ -68,26 +65,41 @@ export function TimetableTable({
         minutes: Array.from(new Set(minutes)).sort((a, b) => a - b),
       }));
   }, [departures]);
+  const calendarDate = date ? new Date(`${date}T12:00:00`) : null;
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap gap-3">
-        <label className="flex items-center gap-2 text-sm">
-          Data
-          <Input
+        <div className="flex items-center gap-2 text-sm">
+          <Label htmlFor="timetable-date">Data</Label>
+          <Calendar
             id="timetable-date"
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
+            ariaLabel="Selectează data orarului"
+            value={calendarDate}
+            onChange={(value) => {
+              if (value instanceof Date) {
+                setDate(
+                  [
+                    value.getFullYear(),
+                    String(value.getMonth() + 1).padStart(2, "0"),
+                    String(value.getDate()).padStart(2, "0"),
+                  ].join("-"),
+                );
+              }
+            }}
+            desc="Alege data pentru care vrei să verifici plecările."
           />
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          Sens
+        </div>
+        <div className="flex items-center gap-2 text-sm">
+          <Label htmlFor="timetable-direction">Sens</Label>
           <Select
             value={String(direction)}
             onValueChange={(value) => setDirection(Number(value))}
           >
-            <SelectTrigger aria-label="Sensul călătoriei">
+            <SelectTrigger
+              id="timetable-direction"
+              aria-label="Sensul călătoriei"
+            >
               <SelectValue placeholder="Alege sensul" />
             </SelectTrigger>
             <SelectContent>
@@ -95,14 +107,14 @@ export function TimetableTable({
               <SelectItem value="1">Întors</SelectItem>
             </SelectContent>
           </Select>
-        </label>
+        </div>
       </div>
-      <p className="mb-4 rounded-md bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-900">
+      <p className="mb-4 rounded-md bg-muted px-4 py-3 text-sm font-semibold text-foreground">
         Tip orar: {dayType}
       </p>
       <div className="rounded-lg border">
         <Table>
-          <TableHeader className="bg-slate-100">
+          <TableHeader className="bg-muted">
             <TableRow>
               <TableHead className="w-16">Ora</TableHead>
               <TableHead>Minute</TableHead>
@@ -111,12 +123,14 @@ export function TimetableTable({
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.hour}>
-                <TableCell className="font-bold">{String(row.hour).padStart(2, "0")}</TableCell>
+                <TableCell className="font-bold">
+                  {String(row.hour).padStart(2, "0")}
+                </TableCell>
                 <TableCell>
                   {row.minutes.map((minute) => (
                     <span
                       key={minute}
-                      className="mr-2 inline-grid min-w-8 place-items-center rounded-md bg-sky-100 px-1 py-1"
+                      className="mr-2 inline-grid min-w-8 place-items-center rounded-md bg-secondary px-1 py-1 text-secondary-foreground"
                     >
                       {String(minute).padStart(2, "0")}
                     </span>
@@ -129,7 +143,8 @@ export function TimetableTable({
       </div>
       {rows.length === 0 && (
         <p className="mt-4 text-muted-foreground">
-          Nu există plecări active pentru sensul și data selectate în feedul GTFS.
+          Nu există plecări active pentru sensul și data selectate în feedul
+          GTFS.
         </p>
       )}
     </div>

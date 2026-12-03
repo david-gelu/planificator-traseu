@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-8">
       <section className="mb-8">
-        <p className="mb-2 text-sm font-semibold text-sky-700">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground">
           Transport public
         </p>
         <h1 className="max-w-2xl text-3xl font-bold tracking-tight md:text-5xl">
@@ -63,13 +63,20 @@ export default function Home() {
         {activeAlerts.length ? (
           <ul className="grid gap-2">
             {activeAlerts.map((alert) => (
-              <li key={alert.id} className="rounded-lg border border-amber-300 bg-amber-50 p-3">
-                <Link href="/alerte" className="font-semibold underline">{alert.title}</Link>
+              <li
+                key={alert.id}
+                className="rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/40"
+              >
+                <Link href="/alerte" className="font-semibold underline">
+                  {alert.title}
+                </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">Nu sunt alerte active publicate.</p>
+          <p className="text-sm text-muted-foreground">
+            Nu sunt alerte active publicate.
+          </p>
         )}
       </section>
 
@@ -79,7 +86,7 @@ export default function Home() {
             <CardTitle>Linii</CardTitle>
           </CardHeader>
           <CardContent>
-            <Link className="text-sky-700 underline underline-offset-4" href="/linii">
+            <Link className="underline underline-offset-4" href="/linii">
               Vezi liniile RATBV
             </Link>
           </CardContent>
@@ -89,7 +96,7 @@ export default function Home() {
             <CardTitle>Stații</CardTitle>
           </CardHeader>
           <CardContent>
-            <Link className="text-sky-700 underline underline-offset-4" href="/statii">
+            <Link className="underline underline-offset-4" href="/statii">
               Caută o stație
             </Link>
           </CardContent>
@@ -99,7 +106,7 @@ export default function Home() {
             <CardTitle>Alerte</CardTitle>
           </CardHeader>
           <CardContent>
-            <Link className="text-sky-700 underline underline-offset-4" href="/alerte">
+            <Link className="underline underline-offset-4" href="/alerte">
               Consultă modificările
             </Link>
           </CardContent>

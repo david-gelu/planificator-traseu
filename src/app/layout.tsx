@@ -12,6 +12,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,8 +31,7 @@ export const metadata: Metadata = {
     default: "Planificator traseu Brașov",
     template: "%s | Planificator Brașov",
   },
-  description:
-    "Planifică călătorii cu RATBV în Brașov și Zona Metropolitană.",
+  description: "Planifică călătorii cu RATBV în Brașov și Zona Metropolitană.",
   metadataBase: process.env.NEXT_PUBLIC_SITE_URL
     ? new URL(process.env.NEXT_PUBLIC_SITE_URL)
     : undefined,
@@ -73,27 +74,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ro"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full">
         <SiteJsonLd />
-        <CookieConsentProvider>
-          <TooltipProvider>
-            <SidebarProvider>
-              <AppSidebar />
-              <SidebarInset className="min-w-0">
-                <AdRow position="sus" />
-                <header className="sticky top-0 z-30 flex h-12 items-center border-b bg-background/95 px-3 backdrop-blur md:hidden">
-                  <SidebarTrigger aria-label="Deschide meniul" />
-                </header>
-                <main className="min-h-[calc(100dvh-10dvh*2-3rem)]">
-                  {children}
-                </main>
-                <AdRow position="jos" />
-              </SidebarInset>
-            </SidebarProvider>
-            <CookieBanner />
-          </TooltipProvider>
-        </CookieConsentProvider>
+        <ThemeProvider>
+          <CookieConsentProvider>
+            <TooltipProvider>
+              <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset className="min-w-0">
+                  <AdRow position="sus" />
+                  <header className="sticky top-0 z-30 flex h-12 items-center border-b bg-background/95 px-3 backdrop-blur md:hidden">
+                    <SidebarTrigger aria-label="Deschide meniul" />
+                    <span className="flex-1" />
+                    <ThemeToggle />
+                  </header>
+                  <main className="min-h-[calc(100dvh-10dvh*2-3rem)]">
+                    {children}
+                  </main>
+                  <AdRow position="jos" />
+                </SidebarInset>
+              </SidebarProvider>
+              <CookieBanner />
+            </TooltipProvider>
+          </CookieConsentProvider>
+        </ThemeProvider>
         <PwaRegistrar />
       </body>
     </html>

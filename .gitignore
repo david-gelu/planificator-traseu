@@ -13,6 +13,9 @@ promt.txt
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/playwright/.cache/
 
 # next.js
 /.next/
@@ -23,6 +26,7 @@ promt.txt
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -31,7 +35,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Local env files may contain secrets; keep only the safe template versioned.
 .env*
 !.env.example
 

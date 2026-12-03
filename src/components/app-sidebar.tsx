@@ -23,6 +23,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const items = [
   { href: "/", label: "Acasă", icon: Home },
@@ -38,11 +39,12 @@ const items = [
 
 export function AppSidebar() {
   return (
-    <Sidebar>
-      <SidebarHeader className="border-b px-4 py-4">
-        <Link href="/" className="font-bold text-sky-800">
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="flex-row items-center justify-between border-b px-4 py-4">
+        <Link href="/" className="font-bold text-foreground">
           RATBV Brașov
         </Link>
+        <ThemeToggle />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

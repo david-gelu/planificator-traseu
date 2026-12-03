@@ -18,10 +18,16 @@ export default function AlertsPage() {
           {activeAlerts.map((alert) => (
             <li key={alert.id} className="rounded-lg border p-4">
               <h2 className="text-xl font-semibold">{alert.title}</h2>
-              <p className="mt-2 text-sm">Linii: {alert.lines.join(", ") || "Toate liniile"}</p>
+              <p className="mt-2 text-sm">
+                Linii: {alert.lines.join(", ") || "Toate liniile"}
+              </p>
               <p className="text-sm">Perioadă: {alert.period}</p>
               {alert.sourceUrl && (
-                <a className="mt-2 inline-block text-sky-700 underline" href={alert.sourceUrl} rel="noreferrer">
+                <a
+                  className="mt-2 inline-block underline"
+                  href={alert.sourceUrl}
+                  rel="noreferrer"
+                >
                   Sursa anunțului
                 </a>
               )}

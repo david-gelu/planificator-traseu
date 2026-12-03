@@ -8,7 +8,7 @@ const NetworkMap = dynamic<NetworkMapProps>(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[420px] animate-pulse rounded-lg border bg-slate-100" />
+      <div className="h-[420px] animate-pulse rounded-lg border bg-muted" />
     ),
   },
 );

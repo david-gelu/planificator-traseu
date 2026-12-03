@@ -52,6 +52,7 @@ test("harta arată trasee și stațiile liniei selectate", async ({ page }) => {
   await page.goto("/harta");
   const map = page.locator(".leaflet-container");
   await expect(map).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Legendă" })).toBeVisible();
   await expect(map.locator(".leaflet-control-attribution")).toContainText(
     "OpenStreetMap",
   );
@@ -115,12 +116,109 @@ test("harta arată trasee și stațiile liniei selectate", async ({ page }) => {
   ).toBeGreaterThan(2);
 });
 
-test("consimțământul cookie poate fi refuzat", async ({ page }) => {
+test("pagina unei linii afișează harta cu linia preselectată", async ({
+  page,
+}) => {
+  await page.goto("/linii/1");
+  const mapSection = page.getByRole("region", { name: "Traseul pe hartă" });
+  const map = mapSection.locator(".leaflet-container");
+
+  await expect(map).toBeVisible();
+  await expect(
+    mapSection.getByRole("combobox", { name: "Linie" }),
+  ).toContainText("Linia 1 — Triaj");
+  await expect(
+    mapSection.getByRole("heading", { name: "Legendă" }),
+  ).toHaveCount(0);
+  const outboundTab = page.getByRole("tab", { name: "Sens dus" });
+  const inboundTab = page.getByRole("tab", { name: "Sens întors" });
+  await expect(outboundTab).toHaveAttribute("aria-selected", "true");
+  await inboundTab.click();
+  await expect(inboundTab).toHaveAttribute("aria-selected", "true");
+  await inboundTab.press("ArrowLeft");
+  await expect(outboundTab).toHaveAttribute("aria-selected", "true");
+  expect(await map.locator(".network-route-path").count()).toBeGreaterThan(0);
+  expect(
+    await map.locator(".network-route-endpoint-label").count(),
+  ).toBeGreaterThan(0);
+});
+
+test("tema se schimbă și persistă după reîncărcare", async ({ page }) => {
   await page.goto("/");
-  const banner = page.getByRole("region", { name: "Consimțământ cookie-uri" });
+  await page.getByRole("button", { name: "Activează tema întunecată" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("ratbv-theme")))
+    .toBe("dark");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Activează tema luminoasă" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+});
+
+test("calendarul se deschide în dialog și afișează datele inline", async ({
+  page,
+}) => {
+  await page.goto("/planificator");
+  await page
+    .getByRole("button", { name: "Selectează data și ora plecării" })
+    .click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".p-datepicker")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Salvează" })).toBeVisible();
+});
+
+test("consimțământul publicitar poate fi ales și schimbat", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const banner = page.getByRole("region", {
+    name: "Informare despre cookie-uri",
+  });
   await expect(banner).toBeVisible();
-  await banner.getByRole("button", { name: "Doar necesare" }).click();
+  await expect(banner).toContainText(
+    "Momentan nu este conectată nicio rețea publicitară",
+  );
+  await banner.getByRole("button", { name: "Acceptă personalizarea" }).click();
   await expect(banner).toBeHidden();
+  await expect(
+    page.locator(
+      'script[src*="googlesyndication.com"], script[src*="doubleclick.net"], script[src*="facebook.net"]',
+    ),
+  ).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("cookie_consent")))
+    .toBe("personalizate");
+
+  await page.goto("/cookies");
+  await page.getByRole("button", { name: "Setări cookie-uri" }).click();
+  await page
+    .getByRole("region", { name: "Informare despre cookie-uri" })
+    .getByRole("button", { name: "Doar reclame generale" })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("cookie_consent")))
+    .toBe("generale");
+});
+
+test("afișează numai promovarea proprie aprobată pentru public general", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const ad = page.getByRole("article", { name: "Reclamă de sus 1" });
+  await expect(ad).toContainText("Planifică-ți călătoria prin Brașov");
+  await expect(ad.getByRole("link", { name: "Deschide" })).toHaveAttribute(
+    "href",
+    "/planificator",
+  );
+  await expect(
+    page.locator(
+      'script[src*="googlesyndication.com"], script[src*="doubleclick.net"], script[src*="facebook.net"]',
+    ),
+  ).toHaveCount(0);
 });
 
 test("o linie poate fi adăugată la favorite", async ({ page }) => {

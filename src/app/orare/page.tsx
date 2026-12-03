@@ -18,7 +18,7 @@ export default function TimetablesPage() {
           <Link
             key={route.id}
             href={`/orare/${routeSlug(route)}`}
-            className="rounded-lg border p-4 font-semibold hover:border-sky-500"
+            className="rounded-lg border p-4 font-semibold hover:border-primary"
           >
             Linia {route.shortName} — {route.name}
           </Link>

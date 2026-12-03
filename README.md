@@ -38,8 +38,6 @@ Copiază `.env.example` în `.env.local` pentru dezvoltare:
   RATBV comunitară implicită.
 - `GTFS_USE_MINI_FEED`: setează `true` numai pentru a rula explicit mini-feedul
   fictiv de dezvoltare, în lipsa unui URL sau a unei arhive locale.
-- `NEXT_PUBLIC_ADS_ENABLED`: `false` implicit; sloturile nu încarcă scripturi
-  publicitare până când există un furnizor configurat și consimțământ.
 - `NEXT_PUBLIC_GEOCODER_URL`: endpoint configurabil; implicit este Photon:
   `https://photon.komoot.io/api/`.
 - `NEXT_PUBLIC_MAP_TILE_URL`: URL-ul tile-urilor hărții; implicit folosește
@@ -135,6 +133,11 @@ build. Se încarcă leneș pe `/planificator`, împreună cu pachetul GTFS. Nucl
 suportă acces/egress pietonal, transferuri pietonale, până la patru schimburi,
 calendarul serviciului și curse care trec de miezul nopții.
 
+Interfața folosește componente shadcn/ui și o temă locală cu mod luminos,
+întunecat și sistem; preferința este salvată în browser, fără `next-themes`.
+Selectorul de dată/oră este PrimeReact Calendar într-un dialog shadcn/ui, cu
+stiluri locale adaptate temei.
+
 În această versiune, `scheduleOnlyProvider` este singurul provider activ. Pentru
 GTFS-Realtime, adaugă un provider în `src/lib/live/` și, dacă furnizorul cere
 chei/private credentials, un Netlify Function proxy cu cache și validare.
@@ -152,12 +155,20 @@ aproximează cea mai apropiată stație din feed; nu este navigație pietonală.
 
 Fiecare pagină rezervă câte un rând sus și jos, fiecare de `10dvh`. Pe desktop
 fiecare rând are două sloturi; pe mobil al doilea slot este ascuns și nu se
-randează. Reclamele sunt dezactivate implicit și nu există încă un furnizor sau
-script publicitar configurat.
+randează. În prezent se afișează numai o promovare proprie, aprobată manual;
+Google AdSense și Meta nu sunt integrate și nu se încarcă scripturi publicitare
+terțe. Bannerul permite alegerea între reclame generale și acceptarea
+personalizării după interese. Până la integrarea unui furnizor, ambele opțiuni
+afișează aceeași reclamă generală și aplicația nu colectează interese.
 
-Consimțământul este salvat în `localStorage` cu fallback dacă stocarea este
-indisponibilă. Nu încărca un script publicitar decât după acceptarea explicită a
-consimțământului și configurarea furnizorului/CMP.
+Dacă va fi conectat un furnizor, reclamele personalizate vor fi încărcate numai
+după acceptul explicit; la refuz se vor afișa reclame generale/contextuale fără
+cookie-uri publicitare. Furnizorul și datele prelucrate trebuie documentate în
+politicile site-ului înainte de activare, cu posibilitatea de retragere a
+consimțământului. Nu copia sau republica materiale publicitare ale altor
+platforme fără permisiune. Toate materialele trebuie să rămână potrivite
+publicului general; dacă nu pot fi controlate suficient categoriile unei rețele,
+nu activa acea rețea. Promoțiile manuale trebuie aprobate înainte de afișare.
 
 `10dvh` nu corespunde tuturor dimensiunilor standard de reclame. Înainte de
 integrarea furnizorului, alege unități de dimensiune fixă și verifică overflow-ul
@@ -214,7 +225,8 @@ juridică înainte de lansare.
   feed oficial RATBV, iar utilizarea lui trebuie să respecte ODbL-1.0.
 - Domeniul public principal pentru canonical, sitemap și redirecționări.
 - Furnizorul de geocodare și termenii lui confirmați pentru utilizarea propusă.
-- Furnizorul și unitățile publicitare; politica de consimțământ/CMP.
+- Dacă se adaugă un furnizor publicitar, revizuiește integrarea, politica de
+  consimțământ/CMP și paginile de confidențialitate înainte de activare.
 - Sursa oficială, textul și perioada alertelor.
 - Adresa operatorului aplicației pentru solicitări privind confidențialitatea.
 - Confirmarea validității feedului comunitar și a coordonatelor sale.
