@@ -44,13 +44,3 @@ export function CookieBanner() {
     </div>
   );
 }
-
-export function CookiePreferencesButton() {
-  const { openPreferences } = useCookieConsent();
-
-  return (
-    <Button variant="outline" onClick={openPreferences}>
-      Setări cookie-uri
-    </Button>
-  );
-}

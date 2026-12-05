@@ -33,6 +33,251 @@ for (const pageDetails of pages) {
   });
 }
 
+test("planificatorul afișează harta rețelei fără legendă", async ({ page }) => {
+  await page.goto("/planificator");
+  await expect(
+    page.getByRole("button", { name: "Caută variante" }),
+  ).toBeEnabled({
+    timeout: 30_000,
+  });
+
+  const map = page.locator(".leaflet-container");
+  await expect(map).toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.getByRole("heading", { name: "Harta rețelei" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Legendă" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Linie" })).toBeVisible();
+  expect(await map.locator(".network-route-path").count()).toBeGreaterThan(0);
+});
+
+test("grupează stațiile duplicate în ambele comboboxuri", async ({ page }) => {
+  await page.goto("/planificator");
+  await expect(
+    page.getByRole("button", { name: "Caută variante" }),
+  ).toBeEnabled({
+    timeout: 30_000,
+  });
+
+  for (const [label, placeholder] of [
+    ["Stația de plecare", "Caută stația de plecare..."],
+    ["Stația de destinație", "Caută stația de destinație..."],
+  ]) {
+    const combobox = page.getByRole("combobox", { name: label });
+    await combobox.click();
+    await page.getByPlaceholder(placeholder).fill("Saturn");
+    await expect(
+      page.getByRole("option", { name: "Saturn", exact: true }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole("option", { name: "Livada Poștei", exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("option", { name: "Saturn", exact: true }).click();
+    await expect(combobox).toContainText("Saturn");
+  }
+});
+
+test("afișează pe hartă linia din varianta selectată", async ({ page }) => {
+  await page.addInitScript(() => {
+    class FakeWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+
+      postMessage(message: { type: string; id?: number }) {
+        if (message.type !== "search" || message.id === undefined) return;
+        window.setTimeout(() => {
+          this.onmessage?.(
+            new MessageEvent("message", {
+              data: {
+                id: message.id,
+                journeys: [
+                  {
+                    departureTime: 36000,
+                    arrivalTime: 36600,
+                    transfers: 0,
+                    legs: [
+                      {
+                        type: "ride",
+                        fromStopId: "stop-a",
+                        toStopId: "stop-b",
+                        departureTime: 36000,
+                        arrivalTime: 36600,
+                        route: {
+                          id: "1",
+                          shortName: "1",
+                          name: "Triaj - Livada Poștei",
+                          color: "#075985",
+                        },
+                        stopCount: 1,
+                      },
+                    ],
+                  },
+                ],
+              },
+            }),
+          );
+        }, 0);
+      }
+
+      terminate() {}
+    }
+
+    Object.defineProperty(window, "Worker", { value: FakeWorker });
+  });
+
+  await page.goto("/planificator");
+  await expect(
+    page.getByRole("button", { name: "Caută variante" }),
+  ).toBeEnabled({
+    timeout: 30_000,
+  });
+  await page.getByRole("button", { name: "Caută variante" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Harta variantei 1" }),
+  ).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Linie" })).toContainText(
+    "Linia 1",
+  );
+  expect(
+    await page.locator(".leaflet-container .network-route-path").count(),
+  ).toBeGreaterThan(0);
+});
+
+test("afișează un mesaj când căutarea nu găsește variante", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    class EmptyWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+
+      postMessage(message: { type: string; id?: number }) {
+        if (message.type !== "search" || message.id === undefined) return;
+        window.setTimeout(() => {
+          this.onmessage?.(
+            new MessageEvent("message", {
+              data: { id: message.id, journeys: [] },
+            }),
+          );
+        }, 0);
+      }
+
+      terminate() {}
+    }
+
+    Object.defineProperty(window, "Worker", { value: EmptyWorker });
+  });
+
+  await page.goto("/planificator");
+  const searchButton = page.getByRole("button", { name: "Caută variante" });
+  await expect(searchButton).toBeEnabled({ timeout: 30_000 });
+  await searchButton.click();
+  await expect(page.getByRole("status")).toContainText(
+    "Nu am găsit variante pentru această căutare",
+  );
+});
+
+test("geocodarea nu trimite limba română nesuportată de Photon", async ({
+  page,
+}) => {
+  const geocoderUrls: string[] = [];
+  await page.route("https://photon.komoot.io/api/**", async (route) => {
+    geocoderUrls.push(route.request().url());
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ type: "FeatureCollection", features: [] }),
+    });
+  });
+
+  await page.goto("/planificator");
+  await expect(
+    page.getByRole("button", { name: "Caută variante" }),
+  ).toBeEnabled({ timeout: 30_000 });
+  for (const label of ["plecare", "destinație"]) {
+    const requestCount = geocoderUrls.length;
+    await page
+      .getByRole("textbox", { name: `Caută adresă pentru ${label}` })
+      .fill("Saturn");
+    await expect.poll(() => geocoderUrls.length).toBe(requestCount + 1);
+  }
+
+  expect(
+    geocoderUrls.every((url) => new URL(url).searchParams.get("lang") !== "ro"),
+  ).toBe(true);
+  await expect(page.getByText("Geocodarea a răspuns cu HTTP 400.")).toHaveCount(
+    0,
+  );
+});
+
+test("filtrează adresele în județul Brașov și păstrează rezultatul selectat", async ({
+  page,
+}) => {
+  const geocoderUrls: string[] = [];
+  await page.route("https://photon.komoot.io/api/**", async (route) => {
+    geocoderUrls.push(route.request().url());
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        type: "FeatureCollection",
+        features: [
+          {
+            geometry: { type: "Point", coordinates: [28.5839, 43.8316] },
+            properties: {
+              name: "Saturn",
+              city: "Mangalia",
+              county: "Constanța",
+            },
+          },
+          {
+            geometry: { type: "Point", coordinates: [25.6355, 45.6345] },
+            properties: {
+              name: "Saturn",
+              city: "Brașov",
+              county: "Brașov",
+            },
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto("/planificator");
+  for (const label of ["plecare", "destinație"]) {
+    const input = page.getByRole("textbox", {
+      name: `Caută adresă pentru ${label}`,
+    });
+    await input.fill("Saturn");
+    const results = page.getByRole("list", {
+      name: `Adrese pentru ${label}`,
+    });
+    await expect(
+      results.getByRole("button", { name: "Saturn, Brașov", exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      results.getByRole("button", { name: /Mangalia|Constanța/ }),
+    ).toHaveCount(0);
+
+    await results
+      .getByRole("button", { name: "Saturn, Brașov", exact: true })
+      .click();
+    await expect(input).toHaveValue("Saturn, Brașov");
+    const stationSelector = page.getByRole("combobox", {
+      name: label === "plecare" ? "Stația de plecare" : "Stația de destinație",
+    });
+    await expect(stationSelector).not.toContainText(
+      label === "plecare" ? "Alege stația de plecare" : "Alege destinația",
+    );
+  }
+
+  expect(geocoderUrls).toHaveLength(2);
+  for (const requestUrl of geocoderUrls) {
+    const url = new URL(requestUrl);
+    expect(url.searchParams.get("bbox")).toBe("24.6,45.3,26.3,46.2");
+    expect(url.searchParams.get("lat")).toBe("45.6579");
+    expect(url.searchParams.get("lon")).toBe("25.6012");
+  }
+});
+
 test("afișează toate liniile din feed în listele de trasee și orare", async ({
   page,
 }) => {
@@ -265,6 +510,20 @@ test("tema se schimbă și persistă după reîncărcare", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
+test("tema salvată se aplică înaintea hidratării", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ratbv-theme", "dark"));
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+
+  await page.goto("/cookies", { waitUntil: "commit" });
+  await expect(page.locator('head script[src="/theme-init.js"]')).toHaveCount(
+    1,
+  );
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
 test("calendarul se deschide în dialog și afișează datele inline", async ({
   page,
 }) => {
@@ -290,11 +549,16 @@ test("consimțământul publicitar poate fi ales și schimbat", async ({
   await expect(banner).toContainText(
     "Momentan nu este conectată nicio rețea publicitară",
   );
+  await expect(
+    page.locator(
+      'script[src*="googlesyndication.com"], script[src*="contextual.media.net"], script[src*="doubleclick.net"], script[src*="facebook.net"]',
+    ),
+  ).toHaveCount(0);
   await banner.getByRole("button", { name: "Acceptă personalizarea" }).click();
   await expect(banner).toBeHidden();
   await expect(
     page.locator(
-      'script[src*="googlesyndication.com"], script[src*="doubleclick.net"], script[src*="facebook.net"]',
+      'script[src*="googlesyndication.com"], script[src*="contextual.media.net"], script[src*="doubleclick.net"], script[src*="facebook.net"]',
     ),
   ).toHaveCount(0);
   await expect
@@ -302,7 +566,12 @@ test("consimțământul publicitar poate fi ales și schimbat", async ({
     .toBe("personalizate");
 
   await page.goto("/cookies");
-  await page.getByRole("button", { name: "Setări cookie-uri" }).click();
+  await page
+    .getByRole("button", { name: "Modifică preferințele pentru reclame" })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Google CMP nu este încă disponibil",
+  );
   await page
     .getByRole("region", { name: "Informare despre cookie-uri" })
     .getByRole("button", { name: "Doar reclame generale" })
@@ -312,6 +581,29 @@ test("consimțământul publicitar poate fi ales și schimbat", async ({
     .toBe("generale");
 });
 
+test("butonul preferințelor deschide mesajul Google când CMP este disponibil", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "googlefc", {
+      value: {
+        showRevocationMessage: () =>
+          sessionStorage.setItem("googlefc-revocation-opened", "true"),
+      },
+    });
+  });
+
+  await page.goto("/cookies");
+  await page
+    .getByRole("button", { name: "Modifică preferințele pentru reclame" })
+    .click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => sessionStorage.getItem("googlefc-revocation-opened")),
+    )
+    .toBe("true");
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
 test("afișează numai promovarea proprie aprobată pentru public general", async ({
   page,
 }) => {

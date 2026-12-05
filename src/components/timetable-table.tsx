@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useEffect } from "react";
 import { getDeparturesForDate, type TimetableData } from "@/lib/timetable";
 import { Calendar } from "@/components/calendar";
+import { Combobox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import {
   Table,
@@ -13,13 +14,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export function TimetableTable({ timetable }: { timetable: TimetableData }) {
   const [date, setDate] = useState("");
@@ -92,21 +86,18 @@ export function TimetableTable({ timetable }: { timetable: TimetableData }) {
         </div>
         <div className="flex items-center gap-2 text-sm">
           <Label htmlFor="timetable-direction">Sens</Label>
-          <Select
+          <Combobox
+            id="timetable-direction"
+            aria-label="Sensul călătoriei"
+            options={[
+              { value: "0", label: "Dus" },
+              { value: "1", label: "Întors" },
+            ]}
             value={String(direction)}
             onValueChange={(value) => setDirection(Number(value))}
-          >
-            <SelectTrigger
-              id="timetable-direction"
-              aria-label="Sensul călătoriei"
-            >
-              <SelectValue placeholder="Alege sensul" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0">Dus</SelectItem>
-              <SelectItem value="1">Întors</SelectItem>
-            </SelectContent>
-          </Select>
+            placeholder="Alege sensul"
+            searchPlaceholder="Caută sensul..."
+          />
         </div>
       </div>
       <p className="mb-4 rounded-md bg-muted px-4 py-3 text-sm font-semibold text-foreground">

@@ -27,7 +27,7 @@ export function CookieConsentProvider({
   children: React.ReactNode;
 }) {
   const [consent, setConsent] = useState<Consent>(null);
-  const [ready, setReady] = useState(true);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

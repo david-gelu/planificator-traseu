@@ -21,14 +21,8 @@ function haversineMeters(
   const dLon = radians(lon2 - lon1);
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos(radians(lat1)) *
-      Math.cos(radians(lat2)) *
-      Math.sin(dLon / 2) ** 2;
-  return (
-    EARTH_RADIUS_METERS *
-    2 *
-    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  );
+    Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return EARTH_RADIUS_METERS * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function dateToGtfs(date: Date) {
@@ -121,148 +115,229 @@ function withWalkingAccess(
   }));
 }
 
-function buildActiveTrips(
-  data: RoutingData,
-  date: string,
-  dayOffset: number,
-) {
-  const activeServices = activeServiceDates(
-    data,
-    dayOffset === 0 ? date : shiftDate(date, dayOffset),
-  );
-  return data.trips
-    .filter((trip) => activeServices.has(trip.serviceId))
-    .map((trip) => ({
-      trip,
-      times: trip.stopTimes.map((time) => time + dayOffset * 86400),
-    }));
-}
+type ActiveTripAtStop = {
+  trip: RoutingData["trips"][number];
+  times: number[];
+  boardIndex: number;
+  patternKey: string;
+};
 
-function searchAtTime(
+type SearchContext = {
+  originStops: IndexedStop[];
+  destinationById: Map<string, IndexedStop>;
+  tripsByStop: Map<string, ActiveTripAtStop[]>;
+  transfersByStop: Map<string, RoutingData["pedestrianTransfers"][number][]>;
+  routeById: Map<string, RoutingData["routes"][number]>;
+  shapes: RoutingData["shapes"];
+};
+
+function createSearchContext(
   data: RoutingData,
   request: JourneyRequest,
-  departureSeconds: number,
-): Journey[] {
+): SearchContext {
   const originStops = nearbyStops(data, request.origin);
-  const destinationStops = nearbyStops(data, request.destination);
-  if (!originStops.length || !destinationStops.length) return [];
-
   const destinationById = new Map(
-    destinationStops.map((stop) => [stop.id, stop]),
+    nearbyStops(data, request.destination).map((stop) => [stop.id, stop]),
   );
-  const transfersByStop = new Map(
-    data.stops.map((stop) => [stop.id, [] as typeof data.pedestrianTransfers]),
-  );
+  if (!originStops.length || !destinationById.size) {
+    return {
+      originStops,
+      destinationById,
+      tripsByStop: new Map(),
+      transfersByStop: new Map(),
+      routeById: new Map(data.routes.map((route) => [route.id, route])),
+      shapes: data.shapes,
+    };
+  }
+
+  const transfersByStop = new Map<
+    string,
+    RoutingData["pedestrianTransfers"][number][]
+  >(data.stops.map((stop) => [stop.id, []]));
   for (const transfer of data.pedestrianTransfers) {
     transfersByStop.get(transfer.fromStopId)?.push(transfer);
   }
 
-  const activeTrips = [
-    ...buildActiveTrips(data, request.date, -1),
-    ...buildActiveTrips(data, request.date, 0),
-  ];
-  const journeys: Journey[] = [];
-  let frontier = withWalkingAccess(request.origin, originStops).map((label) => ({
-    ...label,
-    time: label.time + departureSeconds,
-    legs: label.legs.map((leg) => ({
-      ...leg,
-      departureTime: departureSeconds,
-      arrivalTime: departureSeconds + leg.arrivalTime,
-    })),
-  }));
-  const maxRides = Math.min(5, (request.maxTransfers ?? 4) + 1);
-  const routeById = new Map(data.routes.map((route) => [route.id, route]));
+  const tripsByStop = new Map<string, ActiveTripAtStop[]>();
+  for (const dayOffset of [-1, 0]) {
+    const activeServices = activeServiceDates(
+      data,
+      dayOffset === 0 ? request.date : shiftDate(request.date, dayOffset),
+    );
+    for (const trip of data.trips) {
+      if (!activeServices.has(trip.serviceId)) continue;
+      const times = trip.stopTimes.map((time) => time + dayOffset * 86400);
+      const firstStopTime = trip.stopTimes[0] ?? 0;
+      const patternKey = JSON.stringify([
+        trip.routeId,
+        trip.shapeId,
+        trip.headsign,
+        trip.stopIds,
+        trip.stopTimes.map((time) => time - firstStopTime),
+      ]);
+      for (
+        let boardIndex = 0;
+        boardIndex < trip.stopIds.length - 1;
+        boardIndex += 1
+      ) {
+        const stopId = trip.stopIds[boardIndex];
+        let boardableTrips = tripsByStop.get(stopId);
+        if (!boardableTrips) {
+          boardableTrips = [];
+          tripsByStop.set(stopId, boardableTrips);
+        }
+        boardableTrips.push({ trip, times, boardIndex, patternKey });
+      }
+    }
+  }
 
-  for (let rideCount = 1; rideCount <= maxRides && frontier.length; rideCount += 1) {
+  for (const boardableTrips of tripsByStop.values()) {
+    boardableTrips.sort(
+      (a, b) => a.times[a.boardIndex] - b.times[b.boardIndex],
+    );
+  }
+
+  return {
+    originStops,
+    destinationById,
+    tripsByStop,
+    transfersByStop,
+    routeById: new Map(data.routes.map((route) => [route.id, route])),
+    shapes: data.shapes,
+  };
+}
+
+function searchAtTime(
+  context: SearchContext,
+  request: JourneyRequest,
+  departureSeconds: number,
+  latestFirstDepartureSeconds: number,
+): Journey[] {
+  const {
+    originStops,
+    destinationById,
+    tripsByStop,
+    transfersByStop,
+    routeById,
+    shapes,
+  } = context;
+  if (!originStops.length || !destinationById.size) return [];
+
+  const journeys: Journey[] = [];
+  let frontier = withWalkingAccess(request.origin, originStops).map(
+    (label) => ({
+      ...label,
+      time: label.time + departureSeconds,
+      legs: label.legs.map((leg) => ({
+        ...leg,
+        departureTime: departureSeconds,
+        arrivalTime: departureSeconds + leg.arrivalTime,
+      })),
+    }),
+  );
+  const maxRides = Math.min(5, (request.maxTransfers ?? 4) + 1);
+
+  for (
+    let rideCount = 1;
+    rideCount <= maxRides && frontier.length;
+    rideCount += 1
+  ) {
     const nextLabels = new Map<string, Label[]>();
     for (const label of frontier) {
-      for (const { trip, times } of activeTrips) {
-        for (let boardIndex = 0; boardIndex < trip.stopIds.length - 1; boardIndex += 1) {
-          if (trip.stopIds[boardIndex] !== label.stopId) continue;
-          if (times[boardIndex] < label.time) continue;
-          for (
-            let alightIndex = boardIndex + 1;
-            alightIndex < trip.stopIds.length;
-            alightIndex += 1
-          ) {
-            const arrivalTime = times[alightIndex];
-            const rideLeg: JourneyLeg = {
-              type: "ride",
-              fromStopId: trip.stopIds[boardIndex],
-              toStopId: trip.stopIds[alightIndex],
-              departureTime: times[boardIndex],
-              arrivalTime,
-              route: routeById.get(trip.routeId),
-              headsign: trip.headsign,
-              stopCount: alightIndex - boardIndex,
-              geometry: data.shapes[trip.shapeId],
-            };
-            const legs = [...label.legs];
-            if (label.rides > 0 && times[boardIndex] > label.time) {
-              legs.push({
-                type: "wait",
-                fromStopId: label.stopId,
-                toStopId: label.stopId,
-                departureTime: label.time,
-                arrivalTime: times[boardIndex],
-              });
-            }
-            legs.push(rideLeg);
-            const reached: Label = {
-              stopId: trip.stopIds[alightIndex],
-              time: arrivalTime,
-              rides: label.rides + 1,
-              legs,
-              boardStopId: trip.stopIds[boardIndex],
-              accessMeters: label.accessMeters,
-            };
+      const consideredPatterns = new Set<string>();
+      for (const { trip, times, boardIndex, patternKey } of tripsByStop.get(
+        label.stopId,
+      ) ?? []) {
+        if (times[boardIndex] < label.time) continue;
+        if (
+          label.rides === 0 &&
+          times[boardIndex] > latestFirstDepartureSeconds
+        ) {
+          break;
+        }
+        if (consideredPatterns.has(patternKey)) continue;
+        consideredPatterns.add(patternKey);
+        for (
+          let alightIndex = boardIndex + 1;
+          alightIndex < trip.stopIds.length;
+          alightIndex += 1
+        ) {
+          const arrivalTime = times[alightIndex];
+          const rideLeg: JourneyLeg = {
+            type: "ride",
+            fromStopId: trip.stopIds[boardIndex],
+            toStopId: trip.stopIds[alightIndex],
+            departureTime: times[boardIndex],
+            arrivalTime,
+            route: routeById.get(trip.routeId),
+            headsign: trip.headsign,
+            stopCount: alightIndex - boardIndex,
+            geometry: shapes[trip.shapeId],
+          };
+          const legs = [...label.legs];
+          if (times[boardIndex] > label.time) {
+            legs.push({
+              type: "wait",
+              fromStopId: label.stopId,
+              toStopId: label.stopId,
+              departureTime: label.time,
+              arrivalTime: times[boardIndex],
+            });
+          }
+          legs.push(rideLeg);
+          const reached: Label = {
+            stopId: trip.stopIds[alightIndex],
+            time: arrivalTime,
+            rides: label.rides + 1,
+            legs,
+            boardStopId: trip.stopIds[boardIndex],
+            accessMeters: label.accessMeters,
+          };
 
-            const destination = destinationById.get(reached.stopId);
-            if (destination) {
-              const egressSeconds = destination.walkSeconds;
-              const fullLegs = [...legs];
-              if (egressSeconds > 0) {
-                fullLegs.push({
-                  type: "walk",
-                  fromStopId: reached.stopId,
-                  toStopId: "__destination__",
-                  departureTime: arrivalTime,
-                  arrivalTime: arrivalTime + egressSeconds,
-                });
-              }
-              journeys.push({
-                departureTime: departureSeconds,
+          const destination = destinationById.get(reached.stopId);
+          if (destination) {
+            const egressSeconds = destination.walkSeconds;
+            const fullLegs = [...legs];
+            if (egressSeconds > 0) {
+              fullLegs.push({
+                type: "walk",
+                fromStopId: reached.stopId,
+                toStopId: "__destination__",
+                departureTime: arrivalTime,
                 arrivalTime: arrivalTime + egressSeconds,
-                transfers: reached.rides - 1,
-                legs: fullLegs,
-                accessMeters:
-                  originStops.find((stop) => stop.id === label.boardStopId)
-                    ?.distanceMeters ?? label.accessMeters,
-                egressMeters: destination.distanceMeters,
               });
             }
+            journeys.push({
+              departureTime: departureSeconds,
+              arrivalTime: arrivalTime + egressSeconds,
+              transfers: reached.rides - 1,
+              legs: fullLegs,
+              accessMeters:
+                originStops.find((stop) => stop.id === label.boardStopId)
+                  ?.distanceMeters ?? label.accessMeters,
+              egressMeters: destination.distanceMeters,
+            });
+          }
 
-            addParetoLabel(nextLabels, reached);
-            for (const transfer of transfersByStop.get(reached.stopId) ?? []) {
-              const walkArrival = reached.time + transfer.seconds;
-              const walked: Label = {
-                ...reached,
-                stopId: transfer.toStopId,
-                time: walkArrival,
-                legs: [
-                  ...reached.legs,
-                  {
-                    type: "walk",
-                    fromStopId: transfer.fromStopId,
-                    toStopId: transfer.toStopId,
-                    departureTime: reached.time,
-                    arrivalTime: walkArrival,
-                  },
-                ],
-              };
-              addParetoLabel(nextLabels, walked);
-            }
+          addParetoLabel(nextLabels, reached);
+          for (const transfer of transfersByStop.get(reached.stopId) ?? []) {
+            const walkArrival = reached.time + transfer.seconds;
+            const walked: Label = {
+              ...reached,
+              stopId: transfer.toStopId,
+              time: walkArrival,
+              legs: [
+                ...reached.legs,
+                {
+                  type: "walk",
+                  fromStopId: transfer.fromStopId,
+                  toStopId: transfer.toStopId,
+                  departureTime: reached.time,
+                  arrivalTime: walkArrival,
+                },
+              ],
+            };
+            addParetoLabel(nextLabels, walked);
           }
         }
       }
@@ -276,30 +351,53 @@ function searchAtTime(
 function journeyKey(journey: Journey) {
   return journey.legs
     .filter((leg) => leg.type === "ride")
-    .map((leg) => `${leg.route?.id}:${leg.fromStopId}:${leg.toStopId}:${leg.departureTime}`)
+    .map(
+      (leg) =>
+        `${leg.route?.id}:${leg.fromStopId}:${leg.toStopId}:${leg.departureTime}`,
+    )
     .join("|");
 }
 
-function paretoJourneys(journeys: Journey[], limit: number) {
-  const unique = Array.from(
-    new Map(journeys.map((journey) => [journeyKey(journey), journey])).values(),
-  ).sort(
+function paretoJourneys(journeys: Iterable<Journey>, limit: number) {
+  const sorted = Array.from(journeys).sort(
     (a, b) =>
       a.arrivalTime - b.arrivalTime ||
       a.transfers - b.transfers ||
       a.departureTime - b.departureTime,
   );
-  const pareto = unique.filter(
-    (candidate) =>
-      !unique.some(
-        (other) =>
-          other !== candidate &&
-          other.arrivalTime <= candidate.arrivalTime &&
-          other.transfers <= candidate.transfers &&
-          (other.arrivalTime < candidate.arrivalTime ||
-            other.transfers < candidate.transfers),
-      ),
-  );
+
+  const pareto: Journey[] = [];
+  let bestTransfers = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < sorted.length;) {
+    const arrivalTime = sorted[index].arrivalTime;
+    let groupEnd = index;
+    let groupBestTransfers = Number.POSITIVE_INFINITY;
+    while (
+      groupEnd < sorted.length &&
+      sorted[groupEnd].arrivalTime === arrivalTime
+    ) {
+      groupBestTransfers = Math.min(
+        groupBestTransfers,
+        sorted[groupEnd].transfers,
+      );
+      groupEnd += 1;
+    }
+
+    if (groupBestTransfers < bestTransfers) {
+      for (
+        let candidateIndex = index;
+        candidateIndex < groupEnd;
+        candidateIndex += 1
+      ) {
+        const candidate = sorted[candidateIndex];
+        if (candidate.transfers === groupBestTransfers) pareto.push(candidate);
+      }
+    }
+
+    bestTransfers = Math.min(bestTransfers, groupBestTransfers);
+    index = groupEnd;
+  }
+
   return pareto.slice(0, limit);
 }
 
@@ -310,15 +408,29 @@ export function planJourneys(
   const mode = request.mode ?? "depart-at";
   const window = (request.windowMinutes ?? 60) * 60;
   const interval = Math.max(1, request.intervalMinutes ?? 5) * 60;
-  const start = mode === "arrive-by" ? request.timeSeconds - window : request.timeSeconds;
-  const end = mode === "arrive-by" ? request.timeSeconds + window : start + window;
-  const journeys: Journey[] = [];
+  const start =
+    mode === "arrive-by" ? request.timeSeconds - window : request.timeSeconds;
+  const end =
+    mode === "arrive-by" ? request.timeSeconds + window : start + window;
+  const journeys = new Map<string, Journey>();
+  const context = createSearchContext(data, request);
+  const latestFirstDepartureSeconds =
+    mode === "depart-at" && window > 0
+      ? request.timeSeconds + window
+      : Number.POSITIVE_INFINITY;
 
   for (let departure = start; departure <= end; departure += interval) {
-    journeys.push(...searchAtTime(data, request, departure));
+    for (const journey of searchAtTime(
+      context,
+      request,
+      departure,
+      latestFirstDepartureSeconds,
+    )) {
+      journeys.set(journeyKey(journey), journey);
+    }
   }
 
-  const results = paretoJourneys(journeys, request.maxResults ?? 8);
+  const results = paretoJourneys(journeys.values(), request.maxResults ?? 8);
   if (mode === "arrive-by") {
     return results
       .sort(

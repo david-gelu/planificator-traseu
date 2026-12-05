@@ -18,14 +18,8 @@ import type { MapDirection, MapPattern, MapRoute } from "@/lib/map-data";
 import { createMapRouteColors } from "@/lib/map-route-colors";
 import { calculateSharedRouteOffsets } from "@/lib/shared-route-offsets";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export type { MapRoute } from "@/lib/map-data";
 
@@ -33,6 +27,8 @@ export type NetworkMapProps = {
   routes: MapRoute[];
   stops: GtfsStop[];
   initialSelectedRouteId?: string;
+  initialSelectedRouteIds?: string[];
+  initialSelectedDirectionId?: string;
   showLegend?: boolean;
 };
 
@@ -239,18 +235,31 @@ export function NetworkMap({
   routes,
   stops,
   initialSelectedRouteId,
+  initialSelectedRouteIds,
+  initialSelectedDirectionId,
   showLegend = true,
 }: NetworkMapProps) {
-  const initialRoute = routes.find(
-    (route) => route.id === initialSelectedRouteId,
+  const requestedRouteIds =
+    initialSelectedRouteIds ??
+    (initialSelectedRouteId ? [initialSelectedRouteId] : []);
+  const initialRouteIds = Array.from(
+    new Set(
+      requestedRouteIds.filter((routeId) =>
+        routes.some((route) => route.id === routeId),
+      ),
+    ),
   );
-  const [selectedRouteIds, setSelectedRouteIds] = useState<string[]>(() =>
-    initialRoute ? [initialRoute.id] : [],
-  );
+  const initialRoute =
+    initialRouteIds.length === 1
+      ? routes.find((route) => route.id === initialRouteIds[0])
+      : undefined;
+  const [selectedRouteIds, setSelectedRouteIds] =
+    useState<string[]>(initialRouteIds);
   const [selectedDirectionId, setSelectedDirectionId] = useState(
-    initialRoute?.directions[0]
-      ? String(initialRoute.directions[0].id)
-      : ALL_DIRECTIONS,
+    initialSelectedDirectionId ??
+      (initialRoute?.directions[0]
+        ? String(initialRoute.directions[0].id)
+        : ALL_DIRECTIONS),
   );
   const routeColors = useMemo(() => createMapRouteColors(routes), [routes]);
   const stopsById = useMemo(
@@ -269,6 +278,25 @@ export function NetworkMap({
         ? selectedRouteIds[0]
         : MULTIPLE_ROUTES;
   const directions = selectedRoute?.directions ?? [];
+  const routeOptions = useMemo(
+    () => [
+      { value: ALL_ROUTES, label: "Toate liniile" },
+      {
+        value: MULTIPLE_ROUTES,
+        label: "Mai multe linii selectate",
+        disabled: true,
+      },
+      ...routes.map((route) => ({
+        value: route.id,
+        label: `Linia ${route.shortName} — ${route.name}`,
+      })),
+    ],
+    [routes],
+  );
+  const directionOptions = directions.map((direction) => ({
+    value: String(direction.id),
+    label: `Sens ${direction.id === 0 ? "dus" : "întors"}`,
+  }));
 
   const allPatterns = useMemo<VisiblePattern[]>(
     () =>
@@ -315,18 +343,18 @@ export function NetworkMap({
           ?.name ?? "";
       const geometries = pattern.geometries.length
         ? pattern.geometries.map((geometry) => ({
-          key: `${route.id}:${geometry}`,
-          points: decodePolyline(geometry),
-        }))
+            key: `${route.id}:${geometry}`,
+            points: decodePolyline(geometry),
+          }))
         : [
-          {
-            key: `${route.id}:${direction.id}:${pattern.stopIds.join("|")}`,
-            points: pattern.stopIds
-              .map((stopId) => stopsById.get(stopId))
-              .filter((stop): stop is GtfsStop => stop !== undefined)
-              .map((stop) => [stop.lat, stop.lon] as [number, number]),
-          },
-        ];
+            {
+              key: `${route.id}:${direction.id}:${pattern.stopIds.join("|")}`,
+              points: pattern.stopIds
+                .map((stopId) => stopsById.get(stopId))
+                .filter((stop): stop is GtfsStop => stop !== undefined)
+                .map((stop) => [stop.lat, stop.lon] as [number, number]),
+            },
+          ];
 
       geometries.forEach(({ key, points }) => {
         const validPoints = points.filter(
@@ -419,49 +447,30 @@ export function NetworkMap({
       <div className="mb-4 grid min-w-0 grid-cols-1 gap-3 sm:flex sm:flex-wrap">
         <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm sm:flex">
           <Label htmlFor="network-map-route">Linie</Label>
-          <Select value={routeSelectValue} onValueChange={selectRoute}>
-            <SelectTrigger
-              id="network-map-route"
-              aria-label="Linie"
-              className="w-full min-w-0 sm:w-auto sm:flex-none sm:min-w-52"
-            >
-              <SelectValue placeholder="Alege o linie" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_ROUTES}>Toate liniile</SelectItem>
-              <SelectItem value={MULTIPLE_ROUTES} disabled>
-                Mai multe linii selectate
-              </SelectItem>
-              {routes.map((route) => (
-                <SelectItem key={route.id} value={route.id}>
-                  Linia {route.shortName} — {route.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            id="network-map-route"
+            aria-label="Linie"
+            className="sm:w-auto sm:flex-none sm:min-w-52"
+            options={routeOptions}
+            value={routeSelectValue}
+            onValueChange={selectRoute}
+            placeholder="Alege o linie"
+            searchPlaceholder="Caută o linie..."
+          />
         </div>
         <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm sm:flex">
           <Label htmlFor="network-map-direction">Sens</Label>
-          <Select
+          <Combobox
+            id="network-map-direction"
+            aria-label="Sensul traseului"
+            className="sm:w-auto"
+            options={directionOptions}
             value={selectedDirectionId}
             onValueChange={setSelectedDirectionId}
             disabled={!selectedRoute}
-          >
-            <SelectTrigger
-              id="network-map-direction"
-              aria-label="Sensul traseului"
-              className="w-full min-w-0 sm:w-auto"
-            >
-              <SelectValue placeholder="Alege sensul" />
-            </SelectTrigger>
-            <SelectContent>
-              {directions.map((direction) => (
-                <SelectItem key={direction.id} value={String(direction.id)}>
-                  Sens {direction.id === 0 ? "dus" : "întors"}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder="Alege sensul"
+            searchPlaceholder="Caută un sens..."
+          />
         </div>
       </div>
 
@@ -485,7 +494,8 @@ export function NetworkMap({
             <ZoomControl position="topright" />
             <FitMapToBounds
               points={boundsPoints}
-              maxZoom={selectedRouteIds.length > 0 ? 30 : 15} />
+              maxZoom={selectedRouteIds.length > 0 ? 30 : 15}
+            />
             {paths.map((path) => (
               <Fragment key={path.key}>
                 <InteractiveRoutePath
@@ -510,7 +520,7 @@ export function NetworkMap({
                     icon={createEndpointIcon(
                       path.route.shortName,
                       routeColors.get(path.route.id) ??
-                      getRouteColor(path.route.color),
+                        getRouteColor(path.route.color),
                       path.startStopName,
                     )}
                     title={`Linia ${path.route.shortName}, capăt: ${path.startStopName || "stație necunoscută"}`}
@@ -527,7 +537,7 @@ export function NetworkMap({
                     icon={createEndpointIcon(
                       path.route.shortName,
                       routeColors.get(path.route.id) ??
-                      getRouteColor(path.route.color),
+                        getRouteColor(path.route.color),
                       path.endStopName,
                     )}
                     title={`Linia ${path.route.shortName}, capăt: ${path.endStopName || "stație necunoscută"}`}

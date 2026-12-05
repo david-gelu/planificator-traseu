@@ -157,9 +157,17 @@ Fiecare pagină rezervă câte un rând sus și jos, fiecare de `10dvh`. Pe desk
 fiecare rând are două sloturi; pe mobil al doilea slot este ascuns și nu se
 randează. Rândurile rămân vizibile în viewport, iar zona de conținut dintre ele
 este cea care derulează. În prezent se afișează numai o promovare proprie, aprobată manual;
-Google AdSense și Meta nu sunt integrate și nu se încarcă scripturi publicitare
-terțe. Bannerul permite alegerea între reclame generale și acceptarea
-personalizării după interese. Până la integrarea unui furnizor, ambele opțiuni
+Scripturile de încărcare AdSense și Media.net sunt pregătite, dar nu se încarcă
+implicit; Meta nu este integrat. AdSense se activează numai când
+`NEXT_PUBLIC_ADS_ENABLED=true`, `NEXT_PUBLIC_GOOGLE_CMP_PUBLISHED=true` și
+`NEXT_PUBLIC_ADSENSE_CLIENT_ID` conține un ID valid `ca-pub-...`. Media.net
+necesită suplimentar `NEXT_PUBLIC_MEDIANET_CID` și
+`NEXT_PUBLIC_MEDIANET_TCF_VENDOR_ID`, plus consimțământul TCF pentru scopul 1
+și furnizorul Media.net (sau confirmarea că GDPR nu se aplică). Fără
+configurația completă, scripturile rămân dezactivate, iar bannerul local
+continuă să apară. Modificările acestor variabile publice necesită rebuild-ul
+aplicației. Bannerul permite alegerea între reclame generale și acceptarea
+personalizării după interese. Până la activarea unui furnizor, ambele opțiuni
 afișează aceeași reclamă generală și aplicația nu colectează interese.
 
 Dacă va fi conectat un furnizor, reclamele personalizate vor fi încărcate numai

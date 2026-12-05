@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AdRow } from "@/components/ad-row";
 import { CookieBanner } from "@/components/cookie-banner";
+import { MediaNetGated } from "@/components/medianet-gated";
 import { SiteJsonLd } from "@/components/site-json-ld";
 import { CookieConsentProvider } from "@/components/cookie-consent-provider";
 import { PwaRegistrar } from "@/components/pwa-registrar";
@@ -14,6 +16,7 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { adsIntegrationActive, googleAdsenseScriptUrl } from "@/lib/ad-config";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -76,7 +79,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {googleAdsenseScriptUrl && (
+          <script async src={googleAdsenseScriptUrl} crossOrigin="anonymous" />
+        )}
+      </head>
       <body className="h-dvh overflow-hidden">
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
         <SiteJsonLd />
         <ThemeProvider>
           <CookieConsentProvider>
@@ -99,10 +108,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <AdRow position="jos" />
                 </SidebarInset>
               </SidebarProvider>
-              <CookieBanner />
+              {!adsIntegrationActive && <CookieBanner />}
             </TooltipProvider>
           </CookieConsentProvider>
         </ThemeProvider>
+        <MediaNetGated />
         <PwaRegistrar />
       </body>
     </html>
