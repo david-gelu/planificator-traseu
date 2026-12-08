@@ -19,7 +19,7 @@
   --secondary: oklch(0.8148 0.0819 225.7537);
   --secondary-foreground: oklch(0 0 0);
   --muted: oklch(0.8828 0.0285 98.1033);
-  --muted-foreground: oklch(0.5382 0 0);
+  --muted-foreground: oklch(0.4 0 0);
   --accent: oklch(0.968 0.211 109.7692);
   --accent-foreground: oklch(0 0 0);
   --destructive: oklch(0.6368 0.2078 25.3313);
@@ -69,7 +69,7 @@
   --secondary: oklch(0.3 0.03 271.05);
   --secondary-foreground: oklch(0.95 0.01 238.46);
   --muted: oklch(0.3 0.03 271.05);
-  --muted-foreground: oklch(0.6 0.03 269.46);
+  --muted-foreground: oklch(0.8 0.03 269.46);
   --accent: oklch(0.3 0.03 271.05);
   --accent-foreground: oklch(0.95 0.01 238.46);
   --destructive: oklch(0.64 0.25 19.69);
@@ -186,13 +186,14 @@
   height: 24px;
   place-items: center;
   padding: 0 4px;
-  border: 2px solid #fff;
+  border: 2px solid var(--foreground);
   border-radius: 9999px;
   box-shadow: 0 1px 4px rgb(15 23 42 / 45%);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+  color: var(--card-foreground);
 }
 
 .p-datepicker {

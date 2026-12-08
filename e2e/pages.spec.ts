@@ -77,6 +77,110 @@ test("grupează stațiile duplicate în ambele comboboxuri", async ({ page }) =>
   }
 });
 
+test("textul liniilor respectă contrastul WCAG AA în ambele teme", async ({
+  page,
+}) => {
+  await page.goto("/linii");
+
+  for (const theme of ["light", "dark"] as const) {
+    const isDark = await page
+      .locator("html")
+      .evaluate((element) => element.classList.contains("dark"));
+    if (isDark !== (theme === "dark")) {
+      await page
+        .getByRole("button", {
+          name:
+            theme === "dark"
+              ? "Activează tema întunecată"
+              : "Activează tema luminoasă",
+        })
+        .click();
+    }
+
+    await expect
+      .poll(() =>
+        page
+          .locator("html")
+          .evaluate((element) => element.classList.contains("dark")),
+      )
+      .toBe(theme === "dark");
+    const lowContrastText = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) throw new Error("Canvas 2D context is unavailable.");
+
+      const rgba = (color: string) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = (color: number[]) => {
+        const [red, green, blue] = color.slice(0, 3).map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045
+            ? value / 12.92
+            : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+      };
+      const contrast = (first: number[], second: number[]) => {
+        const firstLuminance = luminance(first);
+        const secondLuminance = luminance(second);
+        return (
+          (Math.max(firstLuminance, secondLuminance) + 0.05) /
+          (Math.min(firstLuminance, secondLuminance) + 0.05)
+        );
+      };
+
+      return [
+        ...document.querySelectorAll(
+          "h1, h2, h3, p, a, button, span, li, label",
+        ),
+      ]
+        .filter(
+          (element) =>
+            element.textContent?.trim() &&
+            element.getClientRects().length &&
+            !element.closest(".sr-only"),
+        )
+        .flatMap((element) => {
+          let ancestor: Element | null = element;
+          const backgrounds: number[][] = [];
+          while (ancestor) {
+            const color = rgba(getComputedStyle(ancestor).backgroundColor);
+            if (color[3] > 0) {
+              backgrounds.push(color);
+            }
+            ancestor = ancestor.parentElement;
+          }
+
+          const foreground = rgba(getComputedStyle(element).color);
+          let backgroundColor = [255, 255, 255, 255];
+          for (const layer of backgrounds.reverse()) {
+            const opacity = layer[3] / 255;
+            backgroundColor = [0, 1, 2].map(
+              (channel) =>
+                layer[channel] * opacity +
+                backgroundColor[channel] * (1 - opacity),
+            );
+          }
+          const ratio = contrast(foreground, backgroundColor);
+          return ratio < 4.5
+            ? [
+                {
+                  text: element.textContent?.trim(),
+                  ratio,
+                },
+              ]
+            : [];
+        });
+    });
+
+    expect(lowContrastText, `Low-contrast text in ${theme} theme`).toEqual([]);
+  }
+});
+
 test("afișează pe hartă linia din varianta selectată", async ({ page }) => {
   await page.addInitScript(() => {
     class FakeWorker {

@@ -49,8 +49,8 @@ export default function Home() {
             <Link
               key={route.id}
               href={`/linii/${routeSlug(route)}`}
-              className="rounded-full px-4 py-2 font-semibold text-white"
-              style={{ backgroundColor: route.color }}
+              className="rounded-full border-2 bg-card px-4 py-2 font-semibold text-card-foreground"
+              style={{ borderColor: route.color }}
             >
               Linia {route.shortName}
             </Link>

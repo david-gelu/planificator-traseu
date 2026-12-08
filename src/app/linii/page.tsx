@@ -20,8 +20,8 @@ export default function LinesPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
                 <span
-                  className="grid size-10 place-items-center rounded-full text-white"
-                  style={{ backgroundColor: route.color }}
+                  className="grid size-12 place-items-center rounded-full border-4 bg-card font-semibold text-card-foreground"
+                  style={{ borderColor: route.color }}
                 >
                   {route.shortName}
                 </span>

@@ -90,16 +90,6 @@ function getRouteColor(color: string) {
   return ROUTE_COLOR_PATTERN.test(color) ? color : "#075985";
 }
 
-function getReadableTextColor(color: string) {
-  const hex = getRouteColor(color).slice(1);
-  const red = Number.parseInt(hex.slice(0, 2), 16);
-  const green = Number.parseInt(hex.slice(2, 4), 16);
-  const blue = Number.parseInt(hex.slice(4, 6), 16);
-  return (red * 299 + green * 587 + blue * 114) / 1000 > 150
-    ? "#0f172a"
-    : "#ffffff";
-}
-
 function createEndpointIcon(
   shortName: string,
   color: string,
@@ -113,8 +103,9 @@ function createEndpointIcon(
     "aria-label",
     `Linia ${shortName}, capăt de traseu la ${stopName || "stație necunoscută"}`,
   );
-  label.style.backgroundColor = getRouteColor(color);
-  label.style.color = getReadableTextColor(color);
+  label.style.backgroundColor = "var(--card)";
+  label.style.color = "var(--card-foreground)";
+  label.style.borderColor = getRouteColor(color);
 
   return divIcon({
     className: "network-route-endpoint-icon",
@@ -589,13 +580,10 @@ export function NetworkMap({
                 >
                   <span
                     aria-hidden="true"
-                    className="grid min-w-9 place-items-center rounded-full px-1.5 py-0.5 text-xs font-bold"
+                    className="grid min-w-9 place-items-center rounded-full border-2 bg-card px-1.5 py-0.5 text-xs font-bold text-card-foreground"
                     style={{
-                      backgroundColor:
+                      borderColor:
                         routeColors.get(route.id) ?? getRouteColor(route.color),
-                      color: getReadableTextColor(
-                        routeColors.get(route.id) ?? route.color,
-                      ),
                     }}
                   >
                     {route.shortName}
@@ -651,13 +639,10 @@ export function NetworkMap({
               <li key={route.id} className="flex items-center gap-2 text-sm">
                 <span
                   aria-hidden="true"
-                  className="grid min-w-9 place-items-center rounded-full px-1.5 py-0.5 text-xs font-bold"
+                  className="grid min-w-9 place-items-center rounded-full border-2 bg-card px-1.5 py-0.5 text-xs font-bold text-card-foreground"
                   style={{
-                    backgroundColor:
+                    borderColor:
                       routeColors.get(route.id) ?? getRouteColor(route.color),
-                    color: getReadableTextColor(
-                      routeColors.get(route.id) ?? route.color,
-                    ),
                   }}
                 >
                   {route.shortName}
