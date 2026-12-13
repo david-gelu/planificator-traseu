@@ -8,7 +8,6 @@ import {
   MapContainer,
   Marker,
   Polyline,
-  TileLayer,
   Tooltip,
   ZoomControl,
   useMap,
@@ -20,6 +19,7 @@ import { calculateSharedRouteOffsets } from "@/lib/shared-route-offsets";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
+import { VectorBasemap } from "./vector-basemap";
 
 export type { MapRoute } from "@/lib/map-data";
 
@@ -52,11 +52,10 @@ const MULTIPLE_ROUTES = "__multiple_routes__";
 const ALL_DIRECTIONS = "__all_directions__";
 const ROUTE_COLOR_PATTERN = /^#[\da-f]{6}$/i;
 const DEFAULT_MAP_CENTER: LatLngExpression = [45.65797, 25.6012];
-const TILE_URL =
-  process.env.NEXT_PUBLIC_MAP_TILE_URL ||
-  "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+// Stratul vectorial MapLibre nu impune el însuși limite de zoom în Leaflet,
+// așa că le setăm explicit pe hartă.
+const MAP_MIN_ZOOM = 8;
+const MAP_MAX_ZOOM = 19;
 
 export function decodePolyline(encoded: string): Array<[number, number]> {
   let index = 0;
@@ -248,9 +247,9 @@ export function NetworkMap({
     useState<string[]>(initialRouteIds);
   const [selectedDirectionId, setSelectedDirectionId] = useState(
     initialSelectedDirectionId ??
-      (initialRoute?.directions[0]
-        ? String(initialRoute.directions[0].id)
-        : ALL_DIRECTIONS),
+    (initialRoute?.directions[0]
+      ? String(initialRoute.directions[0].id)
+      : ALL_DIRECTIONS),
   );
   const routeColors = useMemo(() => createMapRouteColors(routes), [routes]);
   const stopsById = useMemo(
@@ -334,18 +333,18 @@ export function NetworkMap({
           ?.name ?? "";
       const geometries = pattern.geometries.length
         ? pattern.geometries.map((geometry) => ({
-            key: `${route.id}:${geometry}`,
-            points: decodePolyline(geometry),
-          }))
+          key: `${route.id}:${geometry}`,
+          points: decodePolyline(geometry),
+        }))
         : [
-            {
-              key: `${route.id}:${direction.id}:${pattern.stopIds.join("|")}`,
-              points: pattern.stopIds
-                .map((stopId) => stopsById.get(stopId))
-                .filter((stop): stop is GtfsStop => stop !== undefined)
-                .map((stop) => [stop.lat, stop.lon] as [number, number]),
-            },
-          ];
+          {
+            key: `${route.id}:${direction.id}:${pattern.stopIds.join("|")}`,
+            points: pattern.stopIds
+              .map((stopId) => stopsById.get(stopId))
+              .filter((stop): stop is GtfsStop => stop !== undefined)
+              .map((stop) => [stop.lat, stop.lon] as [number, number]),
+          },
+        ];
 
       geometries.forEach(({ key, points }) => {
         const validPoints = points.filter(
@@ -477,15 +476,17 @@ export function NetworkMap({
             aria-label="Harta rețelei RATBV"
             center={DEFAULT_MAP_CENTER}
             zoom={11}
+            minZoom={MAP_MIN_ZOOM}
+            maxZoom={MAP_MAX_ZOOM}
             zoomControl={false}
             scrollWheelZoom
             className="relative z-0 h-[55dvh] min-h-72 max-h-[700px] w-full sm:h-[65dvh] sm:min-h-[420px]"
           >
-            <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
+            <VectorBasemap />
             <ZoomControl position="topright" />
             <FitMapToBounds
               points={boundsPoints}
-              maxZoom={selectedRouteIds.length > 0 ? 30 : 15}
+              maxZoom={selectedRouteIds.length > 0 ? MAP_MAX_ZOOM : 15}
             />
             {paths.map((path) => (
               <Fragment key={path.key}>
@@ -511,7 +512,7 @@ export function NetworkMap({
                     icon={createEndpointIcon(
                       path.route.shortName,
                       routeColors.get(path.route.id) ??
-                        getRouteColor(path.route.color),
+                      getRouteColor(path.route.color),
                       path.startStopName,
                     )}
                     title={`Linia ${path.route.shortName}, capăt: ${path.startStopName || "stație necunoscută"}`}
@@ -528,7 +529,7 @@ export function NetworkMap({
                     icon={createEndpointIcon(
                       path.route.shortName,
                       routeColors.get(path.route.id) ??
-                        getRouteColor(path.route.color),
+                      getRouteColor(path.route.color),
                       path.endStopName,
                     )}
                     title={`Linia ${path.route.shortName}, capăt: ${path.endStopName || "stație necunoscută"}`}

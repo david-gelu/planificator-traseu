@@ -60,17 +60,21 @@ export interface FeedInfo {
   lastModified: string | null;
 }
 
+const cache = new Map<string, unknown>();
+
 function manifest() {
   const path = join(process.cwd(), "public", "data", "manifest.json");
   return JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
 }
 
 function readManifestKey<T>(key: string): T {
+  const hit = cache.get(key);
+  if (hit) return hit as T;
   const filePath = manifest()[key];
   if (!filePath) throw new Error(`Lipsește cheia de date: ${key}`);
-  return JSON.parse(
-    readFileSync(join(process.cwd(), "public", filePath.replace(/^\//, "")), "utf8"),
-  ) as T;
+  const value = JSON.parse(readFileSync(join(process.cwd(), "public", filePath.replace(/^\//, "")), "utf8")) as T;
+  cache.set(key, value);
+  return value;
 }
 
 export function getRoutes() {

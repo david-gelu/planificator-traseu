@@ -6,7 +6,7 @@ Exportul de producție este generat în `out/` și poate fi găzduit pe Netlify.
 
 ## Cerințe și pornire locală
 
-- Node.js `22.22.2` sau o versiune compatibilă.
+- Node.js `24.15.0` sau o versiune compatibilă.
 - Corepack și Yarn 1.22.22 (versiunea este fixată în `packageManager`).
 
 ```bash

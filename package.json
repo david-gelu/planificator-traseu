@@ -14,6 +14,7 @@
     "build:worker": "esbuild src/lib/raptor/worker.ts --bundle --platform=browser --target=es2020 --format=esm --outfile=public/workers/raptor.js"
   },
   "dependencies": {
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "adm-zip": "^0.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -22,6 +23,7 @@
     "date-fns": "^4.4.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.87.0",
+    "maplibre-gl": "^6.22.0",
     "next": "16.5.0",
     "primeicons": "7.0.0",
     "primereact": "10.9.7",

@@ -40,7 +40,7 @@ function getInitialTheme(defaultTheme: Theme, storageKey: string): Theme {
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "ratbv-theme",
+  storageKey = "color-theme",
 }: {
   children: React.ReactNode;
   defaultTheme?: Theme;

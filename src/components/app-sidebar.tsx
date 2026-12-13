@@ -25,6 +25,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AdRow } from "./ad-row";
 
 const items = [
   { href: "/", label: "Acasă", icon: Home },
@@ -46,7 +47,7 @@ export function AppSidebar() {
           href="/"
           className="font-bold text-foreground group-data-[collapsible=icon]:hidden"
         >
-          RATBV Brașov
+          Traseu BV
         </Link>
         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
           <SidebarTrigger
@@ -60,7 +61,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>Navigare</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="flex flex-col gap-1">
               {items.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton asChild tooltip={item.label}>
@@ -71,6 +72,7 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              <AdRow position="sus" inSidebar />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

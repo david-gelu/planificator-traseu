@@ -1,4 +1,4 @@
-const CACHE_NAME = "brasov-transport-v1";
+const CACHE_NAME = "brasov-transport-v2";
 const APP_SHELL = ["/", "/harta", "/linii", "/statii", "/orare", "/planificator"];
 
 self.addEventListener("install", (event) => {
@@ -81,3 +81,22 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const fresh = await fetch(request, { cache: "no-store" });
+    if (fresh.ok) cache.put(request, fresh.clone());
+    return fresh;
+  } catch {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    throw new Error("offline");
+  }
+}
+
+// în handler-ul "fetch":
+if (url.pathname === "/data/manifest.json") {
+  event.respondWith(networkFirst(request));
+  return;
+}
