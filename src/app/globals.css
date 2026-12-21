@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "leaflet/dist/leaflet.css";
 @import "primereact/resources/themes/lara-light-indigo/theme.css";
 @import "primereact/resources/primereact.min.css";
 @import "primeicons/primeicons.css";
@@ -358,4 +357,56 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Stiluri pentru harta MapLibre (tooltip, marcaje de capăt, controale). */
+.maplibregl-map {
+  font-family: inherit;
+}
+
+.network-map-popup {
+  pointer-events: none;
+}
+
+.network-map-popup .maplibregl-popup-content {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+.network-map-popup .maplibregl-popup-tip {
+  display: none;
+}
+
+.network-route-endpoint-icon {
+  display: grid;
+  place-items: center;
+}
+
+/* Controalele MapLibre urmează tema aplicației. */
+.maplibregl-ctrl-group {
+  background: var(--card);
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+
+:is(.dark, [data-theme="dark"]) .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background: color-mix(in oklab, var(--card) 85%, transparent);
+  color: var(--muted-foreground);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: inherit;
 }

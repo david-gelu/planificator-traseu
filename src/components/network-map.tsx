@@ -1,17 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { divIcon, latLngBounds } from "leaflet";
-import type { LatLngExpression } from "leaflet";
-import {
-  CircleMarker,
-  MapContainer,
-  Marker,
-  Polyline,
-  Tooltip,
-  ZoomControl,
-  useMap,
-} from "react-leaflet";
+import { useMemo, useState } from "react";
 import type { GtfsStop } from "@/lib/data";
 import type { MapDirection, MapPattern, MapRoute } from "@/lib/map-data";
 import { createMapRouteColors } from "@/lib/map-route-colors";
@@ -19,7 +8,12 @@ import { calculateSharedRouteOffsets } from "@/lib/shared-route-offsets";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
-import { VectorBasemap } from "./vector-basemap";
+import {
+  MAP_MAX_ZOOM,
+  NetworkMapCanvas,
+  type MapCanvasPath,
+  type MapCanvasStop,
+} from "./network-map-canvas";
 
 export type { MapRoute } from "@/lib/map-data";
 
@@ -51,11 +45,8 @@ const ALL_ROUTES = "__all_routes__";
 const MULTIPLE_ROUTES = "__multiple_routes__";
 const ALL_DIRECTIONS = "__all_directions__";
 const ROUTE_COLOR_PATTERN = /^#[\da-f]{6}$/i;
-const DEFAULT_MAP_CENTER: LatLngExpression = [45.65797, 25.6012];
-// Stratul vectorial MapLibre nu impune el însuși limite de zoom în Leaflet,
-// așa că le setăm explicit pe hartă.
-const MAP_MIN_ZOOM = 8;
-const MAP_MAX_ZOOM = 19;
+// Zoom MapLibre (cu 1 mai mic decât cel Leaflet de dinainte: 15 devine 14).
+const NETWORK_FIT_MAX_ZOOM = 14;
 
 export function decodePolyline(encoded: string): Array<[number, number]> {
   let index = 0;
@@ -87,138 +78,6 @@ export function decodePolyline(encoded: string): Array<[number, number]> {
 
 function getRouteColor(color: string) {
   return ROUTE_COLOR_PATTERN.test(color) ? color : "#075985";
-}
-
-function createEndpointIcon(
-  shortName: string,
-  color: string,
-  stopName: string,
-) {
-  const label = document.createElement("span");
-  label.className = "network-route-endpoint-label";
-  label.textContent = shortName;
-  label.setAttribute("role", "img");
-  label.setAttribute(
-    "aria-label",
-    `Linia ${shortName}, capăt de traseu la ${stopName || "stație necunoscută"}`,
-  );
-  label.style.backgroundColor = "var(--card)";
-  label.style.color = "var(--card-foreground)";
-  label.style.borderColor = getRouteColor(color);
-
-  return divIcon({
-    className: "network-route-endpoint-icon",
-    html: label,
-    iconSize: [34, 30],
-    iconAnchor: [17, 15],
-  });
-}
-
-function FitMapToBounds({
-  points,
-  maxZoom,
-}: {
-  points: Array<[number, number]>;
-  maxZoom: number;
-}) {
-  const map = useMap();
-  const bounds = useMemo(
-    () => (points.length ? latLngBounds(points) : null),
-    [points],
-  );
-
-  useEffect(() => {
-    if (bounds?.isValid()) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom, animate: false });
-    }
-  }, [bounds, map, maxZoom]);
-
-  return null;
-}
-
-function InteractiveRoutePath({
-  path,
-  color,
-  pointOffsets,
-  onToggle,
-}: {
-  path: MapPath;
-  color: string;
-  pointOffsets: number[];
-  onToggle: () => void;
-}) {
-  const map = useMap();
-  const [zoom, setZoom] = useState(map.getZoom());
-
-  useEffect(() => {
-    const updateZoom = () => setZoom(map.getZoom());
-    map.on("zoomend", updateZoom);
-    return () => {
-      map.off("zoomend", updateZoom);
-    };
-  }, [map]);
-
-  const positions = useMemo(() => {
-    if (!pointOffsets.some((offset) => offset !== 0)) return path.points;
-
-    return path.points.map(([lat, lon], index) => {
-      const offset = pointOffsets[index] ?? 0;
-      if (offset === 0) return [lat, lon] as [number, number];
-      const previous = path.points[Math.max(index - 1, 0)];
-      const next = path.points[Math.min(index + 1, path.points.length - 1)];
-      const start = map.project(previous, zoom);
-      const end = map.project(next, zoom);
-      const dx = end.x - start.x;
-      const dy = end.y - start.y;
-      const length = Math.hypot(dx, dy);
-      if (length === 0) return [lat, lon] as [number, number];
-
-      const current = map.project([lat, lon], zoom);
-      const shifted = map.unproject(
-        [
-          current.x - (dy / length) * offset,
-          current.y + (dx / length) * offset,
-        ],
-        zoom,
-      );
-      return [shifted.lat, shifted.lng] as [number, number];
-    });
-  }, [map, path.points, pointOffsets, zoom]);
-
-  return (
-    <Fragment>
-      <Polyline
-        positions={positions}
-        pathOptions={{
-          color: "#ffffff",
-          weight: 6,
-          opacity: 0.9,
-          lineCap: "round",
-          lineJoin: "round",
-          interactive: false,
-        }}
-      />
-      <Polyline
-        positions={positions}
-        pathOptions={{
-          color,
-          weight: 4,
-          opacity: 0.95,
-          lineCap: "round",
-          lineJoin: "round",
-          className: "network-route-path",
-        }}
-        eventHandlers={{ click: onToggle }}
-      >
-        <Tooltip sticky direction="top" className="network-route-tooltip">
-          Linia {path.route.shortName} — {path.route.name}
-          {path.startStopName && path.endStopName
-            ? ` · ${path.startStopName} – ${path.endStopName}`
-            : ""}
-        </Tooltip>
-      </Polyline>
-    </Fragment>
-  );
 }
 
 export function NetworkMap({
@@ -382,11 +241,6 @@ export function NetworkMap({
     [allPaths, selectedDirectionId, selectedRouteIds],
   );
 
-  const boundsPoints = useMemo(
-    () => paths.flatMap((path) => path.points),
-    [paths],
-  );
-
   const sharedRouteOffsets = useMemo(
     () =>
       calculateSharedRouteOffsets(
@@ -398,6 +252,40 @@ export function NetworkMap({
         routes.map((route) => route.id),
       ),
     [paths, routes],
+  );
+
+  // Datele pregătite pentru harta MapLibre.
+  const canvasPaths = useMemo<MapCanvasPath[]>(
+    () =>
+      paths.map((path) => ({
+        key: path.key,
+        routeId: path.route.id,
+        color: routeColors.get(path.route.id) ?? getRouteColor(path.route.color),
+        shortName: path.route.shortName,
+        label:
+          `Linia ${path.route.shortName} — ${path.route.name}` +
+          (path.startStopName && path.endStopName
+            ? ` · ${path.startStopName} – ${path.endStopName}`
+            : ""),
+        startStopName: path.startStopName,
+        endStopName: path.endStopName,
+        points: path.points,
+      })),
+    [paths, routeColors],
+  );
+
+  // Stațiile apar pe hartă doar când e selectată cel puțin o linie.
+  const canvasStops = useMemo<MapCanvasStop[]>(
+    () =>
+      selectedRouteIds.length > 0
+        ? visibleStops.map(({ id, name, lat, lon }) => ({
+          id,
+          name,
+          lat,
+          lon,
+        }))
+        : [],
+    [selectedRouteIds.length, visibleStops],
   );
 
   const toggleRoute = (routeId: string) => {
@@ -472,93 +360,18 @@ export function NetworkMap({
         }
       >
         <div className="relative z-0 isolate min-w-0 overflow-hidden rounded-lg border">
-          <MapContainer
-            aria-label="Harta rețelei RATBV"
-            center={DEFAULT_MAP_CENTER}
-            zoom={11}
-            minZoom={MAP_MIN_ZOOM}
-            maxZoom={MAP_MAX_ZOOM}
-            zoomControl={false}
-            scrollWheelZoom
-            className="relative z-0 h-[55dvh] min-h-72 max-h-[700px] w-full sm:h-[65dvh] sm:min-h-[420px]"
-          >
-            <VectorBasemap />
-            <ZoomControl position="topright" />
-            <FitMapToBounds
-              points={boundsPoints}
-              maxZoom={selectedRouteIds.length > 0 ? MAP_MAX_ZOOM : 15}
-            />
-            {paths.map((path) => (
-              <Fragment key={path.key}>
-                <InteractiveRoutePath
-                  path={path}
-                  color={
-                    routeColors.get(path.route.id) ??
-                    getRouteColor(path.route.color)
-                  }
-                  pointOffsets={sharedRouteOffsets.get(path.key) ?? []}
-                  onToggle={() => toggleRoute(path.route.id)}
-                />
-              </Fragment>
-            ))}
-            {selectedRouteIds.length > 0 &&
-              paths.flatMap((path) => {
-                const start = path.points[0];
-                const end = path.points[path.points.length - 1];
-                return [
-                  <Marker
-                    key={`${path.key}:start`}
-                    position={start}
-                    icon={createEndpointIcon(
-                      path.route.shortName,
-                      routeColors.get(path.route.id) ??
-                      getRouteColor(path.route.color),
-                      path.startStopName,
-                    )}
-                    title={`Linia ${path.route.shortName}, capăt: ${path.startStopName || "stație necunoscută"}`}
-                    zIndexOffset={100}
-                  >
-                    <Tooltip direction="top">
-                      Linia {path.route.shortName} ·{" "}
-                      {path.startStopName || "Capăt de traseu"}
-                    </Tooltip>
-                  </Marker>,
-                  <Marker
-                    key={`${path.key}:end`}
-                    position={end}
-                    icon={createEndpointIcon(
-                      path.route.shortName,
-                      routeColors.get(path.route.id) ??
-                      getRouteColor(path.route.color),
-                      path.endStopName,
-                    )}
-                    title={`Linia ${path.route.shortName}, capăt: ${path.endStopName || "stație necunoscută"}`}
-                    zIndexOffset={100}
-                  >
-                    <Tooltip direction="top">
-                      Linia {path.route.shortName} ·{" "}
-                      {path.endStopName || "Capăt de traseu"}
-                    </Tooltip>
-                  </Marker>,
-                ];
-              })}
-            {selectedRouteIds.length > 0 &&
-              visibleStops.map((stop) => (
-                <CircleMarker
-                  key={stop.id}
-                  center={[stop.lat, stop.lon]}
-                  radius={4}
-                  pathOptions={{
-                    color: "#0f172a",
-                    weight: 1.5,
-                    fillColor: "#ffffff",
-                    fillOpacity: 1,
-                  }}
-                >
-                  <Tooltip>{stop.name}</Tooltip>
-                </CircleMarker>
-              ))}
-          </MapContainer>
+          <NetworkMapCanvas
+            ariaLabel="Harta rețelei RATBV"
+            className="z-0 h-[55dvh] min-h-72 max-h-[700px] w-full sm:h-[65dvh] sm:min-h-[420px]"
+            paths={canvasPaths}
+            offsets={sharedRouteOffsets}
+            stops={canvasStops}
+            showEndpoints={selectedRouteIds.length > 0}
+            fitMaxZoom={
+              selectedRouteIds.length > 0 ? MAP_MAX_ZOOM : NETWORK_FIT_MAX_ZOOM
+            }
+            onToggleRoute={toggleRoute}
+          />
         </div>
 
         {showLegend && (
