@@ -41,14 +41,14 @@ test("planificatorul afișează harta rețelei fără legendă", async ({ page }
     timeout: 30_000,
   });
 
-  const map = page.locator(".leaflet-container");
+  const map = page.locator(".maplibregl-map");
   await expect(map).toBeVisible({ timeout: 30_000 });
   await expect(
     page.getByRole("heading", { name: "Harta rețelei" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Legendă" })).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Linie" })).toBeVisible();
-  expect(await map.locator(".network-route-path").count()).toBeGreaterThan(0);
+  await expect(map.locator("canvas.maplibregl-canvas")).toBeVisible();
 });
 
 test("grupează stațiile duplicate în ambele comboboxuri", async ({ page }) => {
@@ -243,7 +243,7 @@ test("afișează pe hartă linia din varianta selectată", async ({ page }) => {
     "Linia 1",
   );
   expect(
-    await page.locator(".leaflet-container .network-route-path").count(),
+    await page.locator(".maplibregl-map canvas.maplibregl-canvas").count(),
   ).toBeGreaterThan(0);
 });
 
@@ -405,44 +405,21 @@ test("afișează toate liniile din feed în listele de trasee și orare", async 
 
 test("harta arată trasee și stațiile liniei selectate", async ({ page }) => {
   await page.goto("/harta");
-  const map = page.locator(".leaflet-container");
+  const map = page.locator(".maplibregl-map");
   await expect(map).toBeVisible();
   await expect(page.getByRole("heading", { name: "Legendă" })).toBeVisible();
-  await expect(map.locator(".leaflet-control-attribution")).toContainText(
+  await expect(map.locator(".maplibregl-ctrl-attrib")).toContainText(
     "OpenStreetMap",
   );
   await expect(
     page.getByRole("button", { name: "Arată linia 1 — Triaj" }),
   ).toBeVisible();
-  expect(
-    await map.locator(".leaflet-overlay-pane path").count(),
-  ).toBeGreaterThan(0);
+
   expect(await map.locator(".network-route-endpoint-label").count()).toBe(0);
 
-  const routePath = map.locator(".network-route-path").last();
-  const routeStrokeWidth = await routePath.getAttribute("stroke-width");
-  await routePath.hover({ force: true });
-  const tooltip = map.locator(".network-route-tooltip");
-  await expect(tooltip).toContainText(/^Linia /);
-  await expect(routePath).toHaveAttribute(
-    "stroke-width",
-    routeStrokeWidth ?? "",
-  );
-  expect(
-    await map
-      .locator(".network-route-path")
-      .evaluateAll((paths) =>
-        Array.from(
-          new Set(paths.map((path) => path.getAttribute("stroke-width"))),
-        ),
-      ),
-  ).toEqual(["4"]);
-  const routeNumber = (await tooltip.innerText()).match(/^Linia ([^ —]+)/)?.[1];
-  expect(routeNumber).toBeTruthy();
-  await routePath.dispatchEvent("click");
-  await expect(
-    page.getByRole("heading", { name: new RegExp(`^Linia ${routeNumber}:`) }),
-  ).toBeVisible();
+  // Traseele sunt desenate în canvas WebGL: hover/click pe linie nu mai pot fi
+  // testate prin DOM. Selecția se verifică prin legendă și selectorul de linie.
+  await expect(map.locator("canvas.maplibregl-canvas")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Linie" }).click();
   await page.getByRole("option", { name: /Linia 1 — Triaj/ }).click();
@@ -451,7 +428,7 @@ test("harta arată trasee și stațiile liniei selectate", async ({ page }) => {
   await expect(map.locator(".network-route-endpoint-label").first()).toHaveText(
     "1",
   );
-  expect(await map.locator(".leaflet-marker-icon").count()).toBeGreaterThan(0);
+  expect(await map.locator(".maplibregl-marker").count()).toBeGreaterThan(0);
   await expect(page.locator("section ol li").first()).toBeVisible();
 
   const line1 = page.getByRole("button", { name: /^Arată linia 1 —/ });
@@ -476,7 +453,7 @@ test("pagina unei linii afișează harta cu linia preselectată", async ({
 }) => {
   await page.goto("/linii/1");
   const mapSection = page.getByRole("region", { name: "Traseul pe hartă" });
-  const map = mapSection.locator(".leaflet-container");
+  const map = mapSection.locator(".maplibregl-map");
 
   await expect(map).toBeVisible();
   await expect(
@@ -492,7 +469,7 @@ test("pagina unei linii afișează harta cu linia preselectată", async ({
   await expect(inboundTab).toHaveAttribute("aria-selected", "true");
   await inboundTab.press("ArrowLeft");
   await expect(outboundTab).toHaveAttribute("aria-selected", "true");
-  expect(await map.locator(".network-route-path").count()).toBeGreaterThan(0);
+  await expect(map.locator("canvas.maplibregl-canvas")).toBeVisible();
   expect(
     await map.locator(".network-route-endpoint-label").count(),
   ).toBeGreaterThan(0);
@@ -503,7 +480,7 @@ test("harta se adaptează pe mobil și nu acoperă sidebarul desktop", async ({
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/harta");
-  const map = page.locator(".leaflet-container");
+  const map = page.locator(".maplibregl-map");
   await expect(map).toBeVisible({ timeout: 15_000 });
 
   const mobileSize = await page.evaluate(() => ({
@@ -523,7 +500,7 @@ test("harta se adaptează pe mobil și nu acoperă sidebarul desktop", async ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
       mapRight: document
-        .querySelector(".leaflet-container")
+        .querySelector(".maplibregl-map")
         ?.getBoundingClientRect().right,
     }));
     expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
@@ -562,7 +539,7 @@ test("reclamele rămân fixe când zona de conținut derulează", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/harta");
-  await expect(page.locator(".leaflet-container")).toBeVisible({
+  await expect(page.locator(".maplibregl-map")).toBeVisible({
     timeout: 15_000,
   });
 

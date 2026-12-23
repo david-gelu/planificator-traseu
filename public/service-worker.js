@@ -1,6 +1,23 @@
 const CACHE_NAME = "brasov-transport-v2";
 const APP_SHELL = ["/", "/harta", "/linii", "/statii", "/orare", "/planificator"];
 
+// Fișiere fără hash în nume (manifest.json, raptor.js): rețeaua are prioritate,
+// cache-ul e doar rezervă offline. Fișierele cu hash rămân cache-first (imuabile).
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const fresh = await fetch(request, { cache: "no-store" });
+    if (fresh.ok) await cache.put(request, fresh.clone());
+    return fresh;
+  } catch (error) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+const NETWORK_FIRST_PATHS = new Set(["/data/manifest.json", "/workers/raptor.js"]);
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -34,6 +51,11 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  if (NETWORK_FIRST_PATHS.has(url.pathname)) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
 
   if (url.pathname.startsWith("/data/")) {
     event.respondWith(
@@ -81,22 +103,3 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
-
-async function networkFirst(request) {
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    const fresh = await fetch(request, { cache: "no-store" });
-    if (fresh.ok) cache.put(request, fresh.clone());
-    return fresh;
-  } catch {
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    throw new Error("offline");
-  }
-}
-
-// în handler-ul "fetch":
-if (url.pathname === "/data/manifest.json") {
-  event.respondWith(networkFirst(request));
-  return;
-}

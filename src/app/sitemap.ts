@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/despre",
     "/confidentialitate",
     "/cookies",
+    "/licente",
   ];
 
   return [

@@ -16,21 +16,9 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-export function stopSlug(
-  stop: { id: string; name: string },
-  stops: readonly { id: string; name: string }[],
-) {
-  const base = slugify(stop.name);
-  const matchingStops = stops.filter((candidate) => slugify(candidate.name) === base);
-  if (matchingStops.length < 2) return base;
-
-  const index = matchingStops.findIndex((candidate) => candidate.id === stop.id);
-  if (index <= 0) return base;
-
-  return `${base}--${slugify(stop.id)}-${index + 1}`;
-}
-
 const slugCache = new WeakMap<readonly object[], Map<string, string>>();
+
+/** Sluguri pentru toate stațiile, calculate o singură dată per listă (O(n)). */
 export function stopSlugMap(stops: readonly { id: string; name: string }[]) {
   let map = slugCache.get(stops);
   if (map) return map;
@@ -42,5 +30,13 @@ export function stopSlugMap(stops: readonly { id: string; name: string }[]) {
     seen.set(base, index + 1);
     map.set(stop.id, index === 0 ? base : `${base}--${slugify(stop.id)}-${index + 1}`);
   }
+  slugCache.set(stops, map);
   return map;
+}
+
+export function stopSlug(
+  stop: { id: string; name: string },
+  stops: readonly { id: string; name: string }[],
+) {
+  return stopSlugMap(stops).get(stop.id) ?? slugify(stop.name);
 }

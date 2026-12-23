@@ -3,6 +3,13 @@ name: Update RATBV GTFS data
 on:
   schedule:
     - cron: "0 3 * * *"
+  # raptor.js se verifică imediat la modificarea algoritmului, nu abia la rularea de noapte.
+  # Push-urile cu GITHUB_TOKEN nu redeclanșează workflow-ul (fără buclă).
+  push:
+    branches: [master]
+    paths:
+      - "src/lib/raptor/**"
+      - "scripts/detect-changes.ts"
   workflow_dispatch:
 
 permissions:
@@ -35,10 +42,16 @@ jobs:
       - name: Build current GTFS data
         run: corepack yarn build:gtfs
 
+      - name: Build routing worker (raptor.js)
+        run: corepack yarn build:worker
+
+      - name: Detect changes (routes, traseu, program, raptor.js, manifest.json)
+        run: corepack yarn detect:changes
+
       - name: Check for data changes
         id: changes
         run: |
-          git add public/data
+          git add public/data public/workers/raptor.js data/changes.json data/change-state.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -50,5 +63,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update RATBV GTFS data"
+          git commit -m "chore: update RATBV GTFS data and change log"
+          git pull --rebase origin master
           git push origin HEAD:master

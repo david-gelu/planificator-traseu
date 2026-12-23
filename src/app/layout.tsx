@@ -17,6 +17,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { adsIntegrationActive, googleAdsenseScriptUrl } from "@/lib/ad-config";
+import { alertCount } from "@/lib/alert-count";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -91,7 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CookieConsentProvider>
             <TooltipProvider>
               <SidebarProvider className="h-dvh min-h-0 overflow-hidden">
-                <AppSidebar />
+                <AppSidebar alertCount={alertCount} />
                 <SidebarInset className="h-dvh min-h-0 min-w-0 overflow-hidden">
                   <AdRow position="sus" />
                   <div

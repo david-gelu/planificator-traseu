@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "manifestHash": "6eca59db0863",
+  "manifestFiles": {
+    "routes": "/data/routes.e2fa8222718f.json",
+    "stops": "/data/stops.85694587918d.json",
+    "shapes": "/data/shapes.8834eaf728cf.json",
+    "line-stops": "/data/line-stops.0b19443a4264.json",
+    "stop-lines": "/data/stop-lines.f3b40af3ff07.json",
+    "feed-info": "/data/feed-info.0c4379486e02.json",
+    "routing": "/data/routing.451a0952ee94.json"
+  },
+  "raptorHash": "81a5d32e0ffe",
+  "calendarHash": "2d3ded094116",
+  "routes": {
+    "1": {
+      "shortName": "1",
+      "name": "Triaj - Livada Poștei",
+      "pathHash": "2749d4e6c80e",
+      "programHash": "c077eaa1435c"
+    },
+    "2": {
+      "shortName": "2",
+      "name": "Rulmentul - Livada Poștei",
+      "pathHash": "9ab45cbda16f",
+      "programHash": "218040bdae02"
+    },
+    "3": {
+      "shortName": "3",
+      "name": "Valea Cetății - Stadionul Tineretului",
+      "pathHash": "c26697e0999b",
+      "programHash": "49bd6ecd2b4f"
+    },
+    "4": {
+      "shortName": "4",
+      "name": "Terminal Gară - Pe Tocile",
+      "pathHash": "1229fba6df2d",
+      "programHash": "94f01b067d74"
+    },
+    "5": {
+      "shortName": "5",
+      "name": "Roman - Stadionul Municipal",
+      "pathHash": "9698d3212b94",
+      "programHash": "65d7ff657139"
+    },
+    "6": {
+      "shortName": "6",
+      "name": "Saturn - Livada Poștei",
+      "pathHash": "a5086d113500",
+      "programHash": "e2884459cd3b"
+    },
+    "7": {
+      "shortName": "7",
+      "name": "Roman - Rulmentul",
+      "pathHash": "f427c5738123",
+      "programHash": "7b55caf64c29"
+    },
+    "8": {
+      "shortName": "8",
+      "name": "Saturn - Rulmentul",
+      "pathHash": "b4798c94c79a",
+      "programHash": "09ddb1c372bc"
+    },
+    "9": {
+      "shortName": "9",
+      "name": "Rulmentul - Stadionul Municipal",
+      "pathHash": "ca56ae106968",
+      "programHash": "98748430ed04"
+    },
+    "10": {
+      "shortName": "10",
+      "name": "Valea Cetății - Triaj",
+      "pathHash": "2508b51e2fd4",
+      "programHash": "f76141cda716"
+    },
+    "14": {
+      "shortName": "14",
+      "name": "Fabrica de Var - Livada Poștei",
+      "pathHash": "a93b7b67b7c1",
+      "programHash": "b528a6eeb2c3"
+    },
+    "15": {
+      "shortName": "15",
+      "name": "Triaj - Avantgarden",
+      "pathHash": "4f2f92d11b0f",
+      "programHash": "b8d8c4ad4926"
+    },
+    "16": {
+      "shortName": "16",
+      "name": "Stadionul Municipal - Livada Poștei",
+      "pathHash": "cb34ec8261cb",
+      "programHash": "2cc2891c2543"
+    },
+    "17": {
+      "shortName": "17",
+      "name": "Noua - Livada Poștei",
+      "pathHash": "e41bf90ec75e",
+      "programHash": "7a04e8c0cc81"
+    },
+    "18": {
+      "shortName": "18",
+      "name": "Bariera Bartolomeu - Fundăturii / I.A.R.",
+      "pathHash": "358d5aac082b",
+      "programHash": "e00d57e14417"
+    },
+    "20": {
+      "shortName": "20",
+      "name": "Livada Poștei - Poiana Brașov",
+      "pathHash": "2772f4b039ee",
+      "programHash": "cea395d07dab"
+    },
+    "21": {
+      "shortName": "21",
+      "name": "Triaj - Noua",
+      "pathHash": "c06c503701a2",
+      "programHash": "dbef2096059b"
+    },
+    "22": {
+      "shortName": "22",
+      "name": "Saturn - Stadionul Tineretului",
+      "pathHash": "9558dc1d85ab",
+      "programHash": "2966dc0c7ae2"
+    },
+    "23": {
+      "shortName": "23",
+      "name": "Saturn - Stadionul Municipal",
+      "pathHash": "370690da3774",
+      "programHash": "a57e79dd1e77"
+    },
+    "24": {
+      "shortName": "24",
+      "name": "Livada Poștei - Stupinii Noi",
+      "pathHash": "d56f77f36bd3",
+      "programHash": "6a721e9c11da"
+    },
+    "25": {
+      "shortName": "25",
+      "name": "Avantgarden - Roman",
+      "pathHash": "b063f2f75843",
+      "programHash": "42ebe351a661"
+    },
+    "28": {
+      "shortName": "28",
+      "name": "Livada Poștei - Fundăturii / I.A.R.",
+      "pathHash": "d54f31c416a5",
+      "programHash": "0e743a8bc001"
+    },
+    "29": {
+      "shortName": "29",
+      "name": "Terminal Gară - Bartolomeu Nord",
+      "pathHash": "1e99d9ba14a2",
+      "programHash": "91e0790c4152"
+    },
+    "31": {
+      "shortName": "31",
+      "name": "Valea Cetății - Livada Poștei",
+      "pathHash": "961c636ab1c9",
+      "programHash": "a124a503b221"
+    },
+    "32": {
+      "shortName": "32",
+      "name": "Valea Cetății - 13 Decembrie",
+      "pathHash": "9fbb4a831f70",
+      "programHash": "d15b81ceb525"
+    },
+    "33": {
+      "shortName": "33",
+      "name": "Valea Cetății - Roman",
+      "pathHash": "7aa89573279a",
+      "programHash": "67012ec96e5d"
+    },
+    "34": {
+      "shortName": "34",
+      "name": "Timiș-Triaj - Livada Poștei",
+      "pathHash": "e5ac4d86a778",
+      "programHash": "ac9509ad409e"
+    },
+    "35": {
+      "shortName": "35",
+      "name": "Noua - Terminal Gară",
+      "pathHash": "c2163677d712",
+      "programHash": "c88ae4cfb913"
+    },
+    "36": {
+      "shortName": "36",
+      "name": "Independenței - Livada Poștei",
+      "pathHash": "61b9df00fa97",
+      "programHash": "610b40766712"
+    },
+    "37": {
+      "shortName": "37",
+      "name": "Craiter - Hidro A",
+      "pathHash": "9277852ae0c3",
+      "programHash": "a0fe2ba77c13"
+    },
+    "40": {
+      "shortName": "40",
+      "name": "Terminal Gară - Lujerului",
+      "pathHash": "2de790a87176",
+      "programHash": "8e97d7f96565"
+    },
+    "41": {
+      "shortName": "41",
+      "name": "Lujerului - Livada Poștei",
+      "pathHash": "ac5ad15d9884",
+      "programHash": "381dacc4e591"
+    },
+    "42": {
+      "shortName": "42",
+      "name": "Terminal Gară - Zona Industrială Griviței",
+      "pathHash": "3731e16d4ad8",
+      "programHash": "08ce98afc040"
+    },
+    "50": {
+      "shortName": "50",
+      "name": "Camera de Comerț - Solomon",
+      "pathHash": "2330494a6db4",
+      "programHash": "e3a1c26c0752"
+    },
+    "52": {
+      "shortName": "52",
+      "name": "Tocile - Roman / Panselelor",
+      "pathHash": "dcceae6bb6f9",
+      "programHash": "27d105f0a5e2"
+    },
+    "53": {
+      "shortName": "53",
+      "name": "Turnului - Panselelor",
+      "pathHash": "549bddfc1e70",
+      "programHash": "7dfc628bcc3f"
+    },
+    "54": {
+      "shortName": "54",
+      "name": "Triaj - Hidro A",
+      "pathHash": "c664baf2fa28",
+      "programHash": "8ba6940c7db0"
+    },
+    "56": {
+      "shortName": "56",
+      "name": "Cimitir Micșunica - Roman",
+      "pathHash": "02bb79679af2",
+      "programHash": "765c575c5c19"
+    },
+    "110": {
+      "shortName": "110",
+      "name": "Barșov - Cristian",
+      "pathHash": "792744659866",
+      "programHash": "02aa3d7e22ef"
+    },
+    "120": {
+      "shortName": "120",
+      "name": "Brașov - Cristian - Vulcan",
+      "pathHash": "94151ca4dca2",
+      "programHash": "652ba5fd1b8a"
+    },
+    "130": {
+      "shortName": "130",
+      "name": "Brașov - Cristian - Râșnov",
+      "pathHash": "ae7c7077128f",
+      "programHash": "7867899ea75e"
+    },
+    "131": {
+      "shortName": "131",
+      "name": "Brașov - Romacril Râșnov",
+      "pathHash": "b40eead07c3d",
+      "programHash": "d52c943c767b"
+    },
+    "140": {
+      "shortName": "140",
+      "name": "Brașov - Zărnești",
+      "pathHash": "b7e566a87cd8",
+      "programHash": "372aa18b63bc"
+    },
+    "210": {
+      "shortName": "210",
+      "name": "Brașov - Ghimbav",
+      "pathHash": "b11e16e338df",
+      "programHash": "5cbd364f4250"
+    },
+    "220": {
+      "shortName": "220",
+      "name": "Brașov - Codlea",
+      "pathHash": "86b8594e6dfa",
+      "programHash": "3e6976946811"
+    },
+    "310": {
+      "shortName": "310",
+      "name": "Brașov - Hălchiu - Satu Nou",
+      "pathHash": "da998940d6ae",
+      "programHash": "0cfb4639996b"
+    },
+    "320": {
+      "shortName": "320",
+      "name": "Brașov - Feldioara",
+      "pathHash": "7e22806dfac8",
+      "programHash": "f410deaa3a96"
+    },
+    "410": {
+      "shortName": "410",
+      "name": "Brașov - Sânpetru(Subcetate)",
+      "pathHash": "fc1124c0588f",
+      "programHash": "d88df142fab3"
+    },
+    "411": {
+      "shortName": "411",
+      "name": "Brașov - Sânpetru Residence",
+      "pathHash": "e9a1dcfed241",
+      "programHash": "ab4cff3f086b"
+    },
+    "412": {
+      "shortName": "412",
+      "name": "Brașov - Sânpetru(Spital)",
+      "pathHash": "4138fd4555bc",
+      "programHash": "3061f2b465db"
+    },
+    "420": {
+      "shortName": "420",
+      "name": "Brașov - Sânpetru - Bod",
+      "pathHash": "6512770ad229",
+      "programHash": "02152d5ba1ed"
+    },
+    "510": {
+      "shortName": "510",
+      "name": "Brașov - Hărman",
+      "pathHash": "c65a223fc845",
+      "programHash": "e8e84eea8c0e"
+    },
+    "511": {
+      "shortName": "511",
+      "name": "Brașov - Hărman - Podu Oltului",
+      "pathHash": "3d41988681b4",
+      "programHash": "62bae2ffe09d"
+    },
+    "520": {
+      "shortName": "520",
+      "name": "Brașov - Prejmer - Lunca Câlnicului",
+      "pathHash": "e254136182e9",
+      "programHash": "b5bb94990e37"
+    },
+    "540": {
+      "shortName": "540",
+      "name": "Brașov - Vama Buzăului",
+      "pathHash": "ba7fc77e3823",
+      "programHash": "9800ea75cfd5"
+    },
+    "541": {
+      "shortName": "541",
+      "name": "Buzăielul de sus - Vama de Sus",
+      "pathHash": "98b536722461",
+      "programHash": "ef87a16354d9"
+    },
+    "610": {
+      "shortName": "610",
+      "name": "Brașov - Zizin - Purcăreni",
+      "pathHash": "d80b57b911d2",
+      "programHash": "ff8057f23ac3"
+    },
+    "611": {
+      "shortName": "611",
+      "name": "Brașov - Cărpiniș - Tărlungeni",
+      "pathHash": "5262bf1082ca",
+      "programHash": "e70dc9bf53ec"
+    },
+    "612": {
+      "shortName": "612",
+      "name": "Brașov - Cărpiniș - Tărlungeni - Zizin - Purcăreni",
+      "pathHash": "300ece2043e3",
+      "programHash": "17d0acfd25ce"
+    },
+    "710": {
+      "shortName": "710",
+      "name": "Barșov - Săcele",
+      "pathHash": "f2a428383d56",
+      "programHash": "087b82c085be"
+    },
+    "711": {
+      "shortName": "711",
+      "name": "Barșov - Gârcini",
+      "pathHash": "6a46711a2289",
+      "programHash": "f7c3d7a4dd2a"
+    },
+    "810": {
+      "shortName": "810",
+      "name": "Brașov - Predeal",
+      "pathHash": "47173dd9bece",
+      "programHash": "5cc195979ac3"
+    },
+    "17B": {
+      "shortName": "17B",
+      "name": "Terminal Gară - Timișul de Jos",
+      "pathHash": "23564f8804ee",
+      "programHash": "5edc6cdba04e"
+    },
+    "23B": {
+      "shortName": "23B",
+      "name": "Triaj - Stadionul Municipal",
+      "pathHash": "f09ffcbd613e",
+      "programHash": "4e07caad7444"
+    },
+    "2B": {
+      "shortName": "2B",
+      "name": "Rulmentul - Tractorul Nou - Livada Poștei",
+      "pathHash": "0ff1d68ff705",
+      "programHash": "849c31b46842"
+    },
+    "34B": {
+      "shortName": "34B",
+      "name": "Izvor - Livada Poștei",
+      "pathHash": "043e7022d431",
+      "programHash": "36d4a432fef2"
+    },
+    "5M": {
+      "shortName": "5M",
+      "name": "Stadionul Municipal - Măgurele",
+      "pathHash": "efda42cd692e",
+      "programHash": "bbf5cab97720"
+    },
+    "A1": {
+      "shortName": "A1",
+      "name": "Terminal Gară - Livada Poștei - Aeroportul Brașov",
+      "pathHash": "1cfcb82762af",
+      "programHash": "1e51bb8d020c"
+    },
+    "TE1": {
+      "shortName": "TE1",
+      "name": "Noua - Șirul Beethoven",
+      "pathHash": "0619c837ae21",
+      "programHash": "fc9d0d881ec1"
+    },
+    "TE10": {
+      "shortName": "TE10",
+      "name": "Stadionul Municipal - Șirul Beethoven",
+      "pathHash": "02df44f06695",
+      "programHash": "f6727ce2c87b"
+    },
+    "TE11": {
+      "shortName": "TE11",
+      "name": "Bartolomeu Nord(Avantgarden) - Șirul Beethoven",
+      "pathHash": "81f6fcee7e25",
+      "programHash": "138f8d041669"
+    },
+    "TE12": {
+      "shortName": "TE12",
+      "name": "Bartolomeu Nord - Șirul Beethoven",
+      "pathHash": "6e04a220a5de",
+      "programHash": "2ef718acaaec"
+    },
+    "TE13": {
+      "shortName": "TE13",
+      "name": "Stupini - Șirul Beethoven",
+      "pathHash": "4acdeafda106",
+      "programHash": "b895c0810846"
+    },
+    "TE14": {
+      "shortName": "TE14",
+      "name": "Săcele - Livada Poștei",
+      "pathHash": "ae18c82927b5",
+      "programHash": "f2fc5a0ff7af"
+    },
+    "TE15": {
+      "shortName": "TE15",
+      "name": "Bartolomeu Nord(Avantgarden) - Stupini Centru",
+      "pathHash": "52264d8220ba",
+      "programHash": "7c207c74a54a"
+    },
+    "TE16": {
+      "shortName": "TE16",
+      "name": "Livada Poștei - Plevnei",
+      "pathHash": "cb88876002f1",
+      "programHash": "54d646686e0b"
+    },
+    "TE17T": {
+      "shortName": "TE17T",
+      "name": "Livada Poștei - Conforest",
+      "pathHash": "628a33571083",
+      "programHash": "72d9faaa9fd8"
+    },
+    "TE18": {
+      "shortName": "TE18",
+      "name": "Șirul Beethoven - Morii",
+      "pathHash": "cb6b34a11679",
+      "programHash": "28a9b105fde3"
+    },
+    "TE2": {
+      "shortName": "TE2",
+      "name": "Săcele - Șirul Beethoven",
+      "pathHash": "b364dfac18c7",
+      "programHash": "151d621c94da"
+    },
+    "TE3": {
+      "shortName": "TE3",
+      "name": "Valea Cetății - Șirul Beethoven",
+      "pathHash": "cb6a18790d94",
+      "programHash": "c24cc6286739"
+    },
+    "TE4": {
+      "shortName": "TE4",
+      "name": "Noua - Șirul Beethoven",
+      "pathHash": "8add9d0976c2",
+      "programHash": "a7549960441e"
+    },
+    "TE5": {
+      "shortName": "TE5",
+      "name": "Triaj - Șirul Beethoven",
+      "pathHash": "c111fe76776a",
+      "programHash": "626e16a53c30"
+    },
+    "TE6": {
+      "shortName": "TE6",
+      "name": "Triaj - Șirul Beethoven",
+      "pathHash": "ea4712f534a2",
+      "programHash": "697b4fc9c230"
+    },
+    "TE7": {
+      "shortName": "TE7",
+      "name": "Rulmentul - Șirul Beethoven",
+      "pathHash": "79532f014de2",
+      "programHash": "ee4687734028"
+    },
+    "TE7S": {
+      "shortName": "TE7S",
+      "name": "Rulmentul - Sânpetru",
+      "pathHash": "b37627ee03ca",
+      "programHash": "f4ee2c929d2f"
+    },
+    "TE8": {
+      "shortName": "TE8",
+      "name": "Rulmentul - Șirul Beethoven",
+      "pathHash": "78426679fec5",
+      "programHash": "a1a465f3c7bc"
+    },
+    "TE9": {
+      "shortName": "TE9",
+      "name": "Rulmentul - Șirul Beethoven",
+      "pathHash": "fa47d267a420",
+      "programHash": "90afacfa43bb"
+    },
+    "XMAS": {
+      "shortName": "XMAS",
+      "name": "Autobuzul lui Moș Crăciun",
+      "pathHash": "85932e59742a",
+      "programHash": "2472041789b5"
+    }
+  }
+}

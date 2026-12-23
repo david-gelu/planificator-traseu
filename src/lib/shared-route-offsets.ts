@@ -15,7 +15,7 @@ const CELL_SIZE_METERS = 20;
 const MAX_SHARED_DISTANCE_METERS = 15;
 const MAX_SHARED_ANGLE_RADIANS = (35 * Math.PI) / 180;
 const MAX_TOTAL_OFFSET_PIXELS = 48;
-const OFFSET_PER_ROUTE_PIXELS = 8;
+export const OFFSET_PER_ROUTE_PIXELS = 8;
 
 function projectToMeters([lat, lon]: [number, number]) {
   return {

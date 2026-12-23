@@ -38,7 +38,7 @@ export default function AboutPage() {
         >
           feedul RATBV din Transitland
         </a>
-        , publicat de comunitatea osm2gtfs. Licența indicată este ODbL-1.0.
+        , publicat de comunitatea osm2gtfs. Feedul nu declară o licență proprie; datele de bază provin din OpenStreetMap (ODbL). Vezi pagina „Licențe și atribuiri”.
       </p>
       <a className="underline" href="https://ratbv.ro/" rel="noreferrer">
         Verifică informațiile oficiale pe site-ul RATBV

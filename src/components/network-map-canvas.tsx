@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Feature, FeatureCollection, LineString, Point } from "geojson";
 import type {
+  ExpressionSpecification,
   GeoJSONSource,
   Map as MapLibreMap,
   PointLike,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { readIsDark, subscribeToTheme } from "@/lib/map-theme";
-
+import { OFFSET_PER_ROUTE_PIXELS } from "@/lib/shared-route-offsets";
 
 type MapLibreModule = typeof import("maplibre-gl");
 
@@ -85,11 +86,61 @@ type StopsData = FeatureCollection<Point, StopFeature["properties"]>;
 const EMPTY_ROUTES: RoutesData = { type: "FeatureCollection", features: [] };
 const EMPTY_STOPS: StopsData = { type: "FeatureCollection", features: [] };
 
+// Grosimea liniilor în funcție de zoom (aceleași puncte pentru stil și pentru decalaje).
+const LINE_WIDTH_STOPS: Array<[number, number]> = [
+  [9, 0.8],
+  [12, 2],
+  [15, 3.5],
+  [18, 5.5],
+];
+const HALO_EXTRA_PIXELS = 2;
+// Distanța laterală maximă între două linii care circulă pe aceeași stradă.
+const MAX_LATERAL_METERS = 12;
+
+function widthExpression(extra: number) {
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    ...LINE_WIDTH_STOPS.flatMap(([zoom, width]) => [zoom, width + extra]),
+  ] as unknown as ExpressionSpecification;
+}
+
+function lineWidthAt(zoom: number) {
+  const first = LINE_WIDTH_STOPS[0];
+  const last = LINE_WIDTH_STOPS[LINE_WIDTH_STOPS.length - 1];
+  if (zoom <= first[0]) return first[1];
+  if (zoom >= last[0]) return last[1];
+  for (let i = 1; i < LINE_WIDTH_STOPS.length; i += 1) {
+    const [z1, w1] = LINE_WIDTH_STOPS[i];
+    const [z0, w0] = LINE_WIDTH_STOPS[i - 1];
+    if (zoom <= z1) return w0 + ((w1 - w0) * (zoom - z0)) / (z1 - z0);
+  }
+  return last[1];
+}
+
+/**
+ * Decalajele dintre liniile suprapuse sunt calculate în pixeli (8 px între linii).
+ * La zoom mic un pixel înseamnă zeci de metri, deci liniile ar fi împrăștiate la
+ * sute de metri de stradă („fum”). Le limităm la grosimea liniei + 1 px și la
+ * cel mult MAX_LATERAL_METERS între linii.
+ */
+function offsetScale(zoom: number, latitude: number) {
+  const metersPerPixel =
+    (78271.517 * Math.cos((latitude * Math.PI) / 180)) / 2 ** zoom;
+  const spacing = Math.min(
+    lineWidthAt(zoom) + 1,
+    MAX_LATERAL_METERS / metersPerPixel,
+  );
+  return Math.max(0, Math.min(1, spacing / OFFSET_PER_ROUTE_PIXELS));
+}
+
 // Stratul se recreează după fiecare schimbare de stil (temă), deci e idempotent.
 function installLayers(
   map: MapLibreMap,
   routes: RoutesData,
   stops: StopsData,
+  dark: boolean,
 ) {
   if (!map.getSource(ROUTES_SOURCE)) {
     map.addSource(ROUTES_SOURCE, { type: "geojson", data: routes });
@@ -103,10 +154,12 @@ function installLayers(
       type: "line",
       source: ROUTES_SOURCE,
       layout: { "line-cap": "round", "line-join": "round" },
+      // Contur în culoarea fundalului: alb pe harta deschisă, închis pe cea
+      // întunecată. Un contur alb pe dark, suprapus de zeci de linii, arată ca un „fum”.
       paint: {
-        "line-color": "#ffffff",
-        "line-width": 6,
-        "line-opacity": 0.9,
+        "line-color": dark ? "#0b1220" : "#ffffff",
+        "line-width": widthExpression(HALO_EXTRA_PIXELS),
+        "line-opacity": dark ? 0.65 : 0.85,
       },
     });
   }
@@ -118,8 +171,9 @@ function installLayers(
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": ["get", "color"],
-        "line-width": 4,
-        "line-opacity": 0.95,
+        // Subțire la zoom mic (88 de linii se suprapun), mai groasă la zoom mare.
+        "line-width": widthExpression(0),
+        "line-opacity": 1,
       },
     });
   }
@@ -138,8 +192,9 @@ function installLayers(
       id: STOPS_LAYER,
       type: "circle",
       source: STOPS_SOURCE,
+      minzoom: 11,
       paint: {
-        "circle-radius": 4,
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 2, 15, 4, 18, 6],
         "circle-color": "#ffffff",
         "circle-opacity": 1,
         "circle-stroke-color": "#0f172a",
@@ -152,6 +207,7 @@ function installLayers(
       id: STOPS_HIT_LAYER,
       type: "circle",
       source: STOPS_SOURCE,
+      minzoom: 11,
       paint: { "circle-radius": 9, "circle-color": "#000000", "circle-opacity": 0.01 },
     });
   }
@@ -163,13 +219,14 @@ function toCoordinates(
   map: MapLibreMap,
   points: Array<[number, number]>,
   offsets: number[],
+  scale: number,
 ): Array<[number, number]> {
   const plain = (): Array<[number, number]> =>
     points.map(([lat, lon]) => [lon, lat]);
-  if (!offsets.some((offset) => offset !== 0)) return plain();
+  if (scale <= 0.01 || !offsets.some((offset) => offset !== 0)) return plain();
 
   return points.map(([lat, lon], index) => {
-    const offset = offsets[index] ?? 0;
+    const offset = (offsets[index] ?? 0) * scale;
     if (offset === 0) return [lon, lat];
     const previous = points[Math.max(index - 1, 0)];
     const next = points[Math.min(index + 1, points.length - 1)];
@@ -326,6 +383,7 @@ export function NetworkMapCanvas({
             instance,
             routesDataRef.current,
             stopsDataRef.current,
+            dark,
           );
         });
         instance.on("zoomend", () => setZoom(instance.getZoom()));
@@ -362,6 +420,7 @@ export function NetworkMapCanvas({
   // Traseele, cu decalajele calculate la zoom-ul curent.
   useEffect(() => {
     if (!map || zoom === null) return;
+    const scale = offsetScale(zoom, map.getCenter().lat);
     const features: RouteFeature[] = paths.map((path) => ({
       type: "Feature",
       properties: {
@@ -376,6 +435,7 @@ export function NetworkMapCanvas({
           map,
           path.points,
           offsets.get(path.key) ?? [],
+          scale,
         ),
       },
     }));

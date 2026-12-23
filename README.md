@@ -40,29 +40,27 @@ Copiază `.env.example` în `.env.local` pentru dezvoltare:
   fictiv de dezvoltare, în lipsa unui URL sau a unei arhive locale.
 - `NEXT_PUBLIC_GEOCODER_URL`: endpoint configurabil; implicit este Photon:
   `https://photon.komoot.io/api/`.
-- `NEXT_PUBLIC_MAP_TILE_URL`: URL-ul tile-urilor hărții; implicit folosește
-  `https://tile.openstreetmap.org/{z}/{x}/{y}.png`.
+- `NEXT_PUBLIC_MAP_STYLE_LIGHT` / `NEXT_PUBLIC_MAP_STYLE_DARK`: stilurile vectoriale
+  ale hărții; implicit OpenFreeMap (`positron` / `dark`). Aplicația nu folosește
+  serverul de tile-uri `tile.openstreetmap.org`, nici local, nici în producție.
 
 Nu configura `NEXT_PUBLIC_SITE_URL` până când domeniul public final nu este ales.
 În lipsa lui, `sitemap.xml` este generat gol cu un avertisment explicit; nu
 publica o versiune SEO până la configurarea domeniului.
 
-## Hartă și tile-uri OpenStreetMap
+## Hartă
 
-Harta folosește tile-uri stradale OpenStreetMap, peste care sunt desenate
-traseele GTFS, numerele liniilor la capete și legenda. Segmentele paralele
-suprapuse sunt decalate discret ca să poată fi distinse; trecerea cursorului
-afișează linia, iar click-ul pe traseu sau pe legendă o selectează/deselectează.
-Liniile cu aceeași culoare în feed primesc culori distincte pe hartă și în legendă.
-Atribuirea OpenStreetMap este afișată în colțul hărții. Tile-urile sunt cerute
-numai pentru zona vizibilă; service worker-ul aplicației nu memorează tile-uri de
-pe alte domenii și harta nu este disponibilă offline fără conexiune.
+Fundalul hărții folosește tile-uri vectoriale [OpenFreeMap](https://openfreemap.org),
+randate cu MapLibre GL (fără cheie API). Peste fundal sunt desenate traseele GTFS,
+numerele liniilor la capete și legenda. Segmentele paralele suprapuse sunt decalate
+discret; trecerea cursorului afișează linia, iar click-ul pe traseu sau pe legendă o
+selectează/deselectează. Atribuirea „OpenFreeMap © OpenMapTiles Data from
+OpenStreetMap” apare în colțul hărții și pe `/licente`. Service worker-ul nu
+memorează resurse de pe alte domenii, deci harta nu e disponibilă offline.
 
-Serverul public de tile-uri OSM este oferit fără SLA și cu limite de utilizare;
-respectă politica sa, inclusiv cache-ul HTTP, și nu folosi preîncărcare sau
-descărcare în masă. Pentru trafic important, configurează un furnizor de tile-uri
-potrivit prin `NEXT_PUBLIC_MAP_TILE_URL` și respectă cerințele lui de atribuire și
-utilizare.
+OpenFreeMap e gratuit și permite uz comercial, dar fără SLA. Pentru independență
+poți rula propria instanță și seta `NEXT_PUBLIC_MAP_STYLE_*`. Dacă ai CSP în
+`netlify.toml`, include domeniile stilului (`connect-src`, `img-src`) și `worker-src blob:`.
 
 ## GTFS și actualizarea datelor
 
@@ -76,8 +74,8 @@ Scriptul `scripts/build-gtfs.ts` citește în ordinea:
 Sursa implicită este
 `https://github.com/szjozsef/osm2gtfs/raw/refs/heads/master/output/gtfs/ro-ratbv.zip`,
 publicată pe [pagina feedului RATBV din Transitland](https://www.transit.land/feeds/f-ratbv~ro).
-Este un feed comunitar neoficial (licență indicată: ODbL-1.0), nu o sursă
-oficială RATBV. La fiecare build se descarcă versiunea curentă; dacă descărcarea
+Este un feed comunitar neoficial, fără o licență declarată în fișierele lui, nu o
+sursă oficială RATBV; provenința orelor trebuie confirmată înainte de lansarea cu reclame. La fiecare build se descarcă versiunea curentă; dacă descărcarea
 eșuează, build-ul se oprește în loc să afișeze în tăcere date fictive. Mini-feedul
 este numai pentru dezvoltare și teste explicite.
 
@@ -226,7 +224,7 @@ mai întâi dacă feedul s-a schimbat.
 
 Feedul comunitar implicit este marcat clar ca neoficial și pagina `/despre`
 afișează sursa, versiunea și valabilitatea importată. Licența indicată de
-Transitland pentru feed este ODbL-1.0; verifică atribuirea și obligațiile
+Transitland nu confirmă o licență pentru ore; datele de bază din OSM sunt ODbL. Verifică atribuirea și obligațiile
 aplicabile înainte de publicare. Când sunt folosite date oficiale, menționează
 „Date furnizate de RATBV S.A.” cu acordul/licența corespunzătoare. Paginile
 `/confidentialitate` și `/cookies` sunt ciorne vizibile și cer revizuire
@@ -235,7 +233,7 @@ juridică înainte de lansare.
 ## Întrebări deschise
 
 - Confirmarea calității și actualității feedului comunitar; acesta nu este un
-  feed oficial RATBV, iar utilizarea lui trebuie să respecte ODbL-1.0.
+  feed oficial RATBV, iar utilizarea lui comercială necesită confirmarea sursei și a drepturilor asupra orelor.
 - Domeniul public principal pentru canonical, sitemap și redirecționări.
 - Furnizorul de geocodare și termenii lui confirmați pentru utilizarea propusă.
 - Dacă se adaugă un furnizor publicitar, revizuiește integrarea, politica de

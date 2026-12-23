@@ -162,21 +162,9 @@
   }
 }
 
-.leaflet-container {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-}
-
 .network-route-endpoint-icon {
   border: 0;
   background: transparent;
-}
-
-.network-route-path {
-  cursor: pointer;
-}
-
-.leaflet-tooltip.network-route-tooltip {
-  font-weight: 600;
 }
 
 .network-route-endpoint-label {

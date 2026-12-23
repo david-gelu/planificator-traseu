@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "build:gtfs": "node --experimental-strip-types scripts/build-gtfs.ts",
+    "detect:changes": "node --experimental-strip-types scripts/detect-changes.ts",
     "build:worker": "esbuild src/lib/raptor/worker.ts --bundle --platform=browser --target=es2020 --format=esm --outfile=public/workers/raptor.js"
   },
   "dependencies": {

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { approvedHouseAds } from "@/lib/ads";
 
@@ -40,7 +39,7 @@ export function AdRow({ position, inSidebar }: { position: "sus" | "jos", inSide
   return (
     <aside
       aria-label={position === "sus" ? "Reclamă sus" : "Reclamă jos"}
-      className={`grid h-[10dvh] min-h-20 shrink-0 grid-cols-1 gap-2 ${inSidebar ? 'mt-auto' : 'border-b'} p-2 ${!inSidebar && 'md: grid-cols-2'} `}
+      className={`grid h-[10dvh] min-h-20 shrink-0 grid-cols-1 gap-2 p-2 ${inSidebar ? "mt-auto" : "border-b md:grid-cols-2"}`}
     >
       <AdSlot
         label={position === "sus" ? "Reclamă de sus 1" : "Reclamă de jos 1"}
