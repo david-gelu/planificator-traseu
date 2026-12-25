@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { adsAllowedOnPath } from "@/lib/ad-policy";
 import { approvedHouseAds } from "@/lib/ads";
 
 function AdSlot({ label, sizes }: { label: string, sizes: string }) {
@@ -36,6 +38,8 @@ function AdSlot({ label, sizes }: { label: string, sizes: string }) {
 
 export function AdRow({ position, inSidebar }: { position: "sus" | "jos", inSidebar?: boolean }) {
   const isMobile = useIsMobile();
+  const pathname = usePathname();
+  if (!adsAllowedOnPath(pathname)) return null;
   return (
     <aside
       aria-label={position === "sus" ? "Reclamă sus" : "Reclamă jos"}

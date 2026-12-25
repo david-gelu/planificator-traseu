@@ -9,6 +9,10 @@ import {
 } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { FavoriteToggle } from "@/components/favorite-toggle";
+import { stopSchedule } from "@/lib/guide-facts";
+import { DAY_TYPE_LABELS, formatClock, type DayType } from "@/lib/line-stats";
+import { getRepresentativeDates } from "@/lib/line-summary";
+import { getPublishedStopNote } from "@/lib/stop-notes";
 
 export function generateStaticParams() {
   const stops = getStops();
@@ -61,23 +65,29 @@ export default async function StopDetailPage({
     .filter((item) => item.distance <= 200)
     .sort((a, b) => a.distance - b.distance);
 
-  const relatedTrips = routing.trips.filter((trip) =>
-    trip.stopIds.includes(stop.id),
-  );
-  const times = relatedTrips.flatMap((trip) =>
-    trip.stopIds
-      .map((stopId, index) => ({ stopId, time: trip.stopTimes[index] }))
-      .filter((item) => item.stopId === stop.id)
-      .map((item) => item.time),
-  );
-  const first = times.length ? Math.min(...times) : null;
-  const last = times.length ? Math.max(...times) : null;
-
-  const formatTime = (seconds: number) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-  };
+  const dates = getRepresentativeDates();
+  const dayTypes = Object.keys(DAY_TYPE_LABELS) as DayType[];
+  const thisStop = new Set([stop.id]);
+  const perDay = Object.fromEntries(
+    dayTypes.map((type) => [type, stopSchedule(routing, routes, thisStop, dates[type])]),
+  ) as Record<DayType, ReturnType<typeof stopSchedule>>;
+  const schedule = Array.from(
+    new Set(dayTypes.flatMap((type) => perDay[type].map((row) => row.shortName))),
+  )
+    .sort((a, b) => a.localeCompare(b, "ro", { numeric: true }))
+    .map((shortName) => ({
+      shortName,
+      days: Object.fromEntries(
+        dayTypes.map((type) => [
+          type,
+          perDay[type].find((row) => row.shortName === shortName) ?? null,
+        ]),
+      ) as Record<DayType, (typeof perDay)[DayType][number] | null>,
+    }));
+  const weekdayRows = perDay.weekday;
+  const first = weekdayRows.length ? Math.min(...weekdayRows.map((row) => row.first)) : null;
+  const last = weekdayRows.length ? Math.max(...weekdayRows.map((row) => row.last)) : null;
+  const note = getPublishedStopNote(stop.name);
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-8">
@@ -128,19 +138,65 @@ export default async function StopDetailPage({
           })}
         </div>
       </section>
-      <section className="mb-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border p-4">
-          <h2 className="font-semibold">Prima plecare orientativă</h2>
-          <p className="mt-2 text-2xl">
-            {first === null ? "Indisponibilă" : formatTime(first)}
-          </p>
-        </div>
-        <div className="rounded-lg border p-4">
-          <h2 className="font-semibold">Ultima plecare orientativă</h2>
-          <p className="mt-2 text-2xl">
-            {last === null ? "Indisponibilă" : formatTime(last)}
-          </p>
-        </div>
+      {note && (
+        <section className="mb-8" aria-labelledby="stop-note-heading">
+          <h2 id="stop-note-heading" className="mb-2 text-xl font-semibold">
+            Despre stația {stop.name}
+          </h2>
+          {note.split(/\n{2,}/).map((paragraph) => (
+            <p key={paragraph} className="mb-2">
+              {paragraph}
+            </p>
+          ))}
+        </section>
+      )}
+      <section className="mb-8" aria-labelledby="stop-schedule-heading">
+        <h2 id="stop-schedule-heading" className="mb-2 text-xl font-semibold">
+          Program pe linii în această stație
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          {first === null || last === null
+            ? "Nu există plecări în feed pentru această stație."
+            : `La ${stop.name} opresc ${routeIds.length} linii. În zilele lucrătoare, primul autobuz trece pe aici la ${formatClock(first)}, iar ultimul la ${formatClock(last)}${last >= 24 * 3600 ? " (după miezul nopții)" : ""}, conform feedului.`}
+        </p>
+        {schedule.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[30rem] border-collapse text-sm">
+              <thead>
+                <tr className="border-b text-left">
+                  <th className="py-2 pr-3 font-semibold">Linia</th>
+                  {dayTypes.map((type) => (
+                    <th key={type} className="py-2 pr-3 font-semibold">
+                      {DAY_TYPE_LABELS[type]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {schedule.map((row) => (
+                  <tr key={row.shortName} className="border-b">
+                    <th scope="row" className="py-2 pr-3 text-left font-medium">
+                      {row.shortName}
+                    </th>
+                    {dayTypes.map((type) => {
+                      const cell = row.days[type];
+                      return (
+                        <td key={type} className="py-2 pr-3">
+                          {cell
+                            ? `${formatClock(cell.first)}–${formatClock(cell.last)} (${cell.count} curse)`
+                            : "–"}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="mt-2 text-xs text-muted-foreground">
+          Plecări din această stație, în zile reprezentative. Date neoficiale; verifică pe ratbv.ro.
+        </p>
       </section>
       {nearby.length > 0 && (
         <section>

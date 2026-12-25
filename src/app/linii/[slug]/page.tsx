@@ -3,10 +3,16 @@ import { getRoutingPackage, getRoutes, getStops, routeSlug } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { FavoriteToggle } from "@/components/favorite-toggle";
 import { alerts } from "@/lib/alerts";
+import { safeHttpUrl } from "@/lib/url";
 import { stopSlug } from "@/lib/slugs";
 import { NetworkMapLoader } from "@/components/network-map-loader";
 import { createMapRoutes } from "@/lib/map-data";
 import { LineDirectionTabs } from "@/components/line-direction-tabs";
+import { LineSummary } from "@/components/line-summary";
+import { getLineSummary } from "@/lib/line-summary";
+import { getPublishedLineNote } from "@/lib/line-notes";
+import { formatClock, stopsText } from "@/lib/line-stats";
+import Link from "next/link";
 
 export function generateStaticParams() {
   return getRoutes().map((route) => ({ slug: routeSlug(route) }));
@@ -20,9 +26,18 @@ export function generateMetadata({
   return params.then(({ slug }) => {
     const route = getRoutes().find((item) => routeSlug(item) === slug);
     if (!route) return {};
+    const direction = getLineSummary(route.id)?.stats.directions[0];
+    const firstWeekday = direction?.days.weekday?.first;
+    const facts = direction
+      ? `${direction.from} – ${direction.to}, ${stopsText(direction.stopCount)}${
+          firstWeekday === undefined
+            ? ""
+            : `, prima plecare ${formatClock(firstWeekday)} în zilele lucrătoare`
+        }. `
+      : "";
     return pageMetadata({
       title: `Linia ${route.shortName} Brașov: traseu, stații și orar RATBV`,
-      description: `Traseul liniei ${route.shortName}, stațiile pe sensuri și legăturile cu alte linii RATBV.`,
+      description: `Linia ${route.shortName} Brașov: ${facts}Traseu pe hartă, stații pe sensuri și legături cu alte linii (date neoficiale).`,
       path: `/linii/${slug}`,
     });
   });
@@ -47,8 +62,23 @@ export default async function LineDetailPage({
   const routeAlerts = alerts.filter(
     (alert) =>
       !alert.draft &&
-      alert.lines.some((line) => line === route.id || line === route.shortName),
+      (alert.lines.length === 0 ||
+        alert.lines.some((line) => line === route.id || line === route.shortName)),
   );
+  const summary = getLineSummary(route.id);
+  const note = getPublishedLineNote(route.id);
+  const connections = (summary?.stats.connections ?? []).flatMap((connection) => {
+    const linked = routes.find((item) => item.id === connection.routeId);
+    return linked
+      ? [
+          {
+            shortName: linked.shortName,
+            href: `/linii/${routeSlug(linked)}`,
+            sharedStops: connection.sharedStops,
+          },
+        ]
+      : [];
+  });
   const directions = Array.from(
     new Set(patterns.map((pattern) => pattern.directionId)),
   )
@@ -114,10 +144,11 @@ export default async function LineDetailPage({
         >
           <h2 className="font-semibold">{alert.title}</h2>
           <p className="text-sm">Perioadă: {alert.period}</p>
-          {alert.sourceUrl && (
+          {alert.body && <p className="mt-2 whitespace-pre-line">{alert.body}</p>}
+          {safeHttpUrl(alert.sourceUrl) && (
             <a
               className="text-sm underline"
-              href={alert.sourceUrl}
+              href={safeHttpUrl(alert.sourceUrl) ?? undefined}
               rel="noreferrer"
             >
               Sursa anunțului
@@ -125,6 +156,35 @@ export default async function LineDetailPage({
           )}
         </aside>
       ))}
+      {note && (
+        <section className="mb-8" aria-labelledby="line-note-heading">
+          <h2 id="line-note-heading" className="mb-2 text-2xl font-bold">
+            Pe scurt, despre linia {route.shortName}
+          </h2>
+          {note.split(/\n{2,}/).map((paragraph) => (
+            <p key={paragraph} className="mb-2">
+              {paragraph}
+            </p>
+          ))}
+        </section>
+      )}
+      {summary && (
+        <LineSummary
+          shortName={route.shortName}
+          sentences={summary.sentences}
+          stats={summary.stats}
+          connections={connections}
+        />
+      )}
+      <p className="mb-6 text-sm">
+        <Link className="underline" href={`/orare/${slug}`}>
+          Orarul complet al liniei {route.shortName}
+        </Link>
+        {" · "}
+        <Link className="underline" href="/ghiduri">
+          Ghiduri pentru pasageri
+        </Link>
+      </p>
       <LineDirectionTabs key={route.id} directions={directions} />
       <section className="mt-10" aria-labelledby="route-map-heading">
         <h2 id="route-map-heading" className="mb-4 text-2xl font-bold">

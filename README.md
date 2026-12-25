@@ -251,3 +251,23 @@ juridică înainte de lansare.
 - Nu există date live în această versiune.
 - Sitemap-ul și URL-urile social/canonice absolute rămân incomplete fără
   `NEXT_PUBLIC_SITE_URL`.
+
+## Conținut editorial și actualizare automată
+
+Paginile de linie, de stație și ghidurile combină date calculate din feedul GTFS
+cu text scris de tine, ca să aibă conținut propriu (cerință pentru reclame).
+
+- **Calculat automat la build:** rezumatul liniei (capete, durată, prima/ultima
+  cursă, intervale, stații de schimb), programul pe linii al stației, `/ghiduri`.
+- **Scris de tine:** `data/line-notes.json` (100–150 de cuvinte pe linie) și
+  `data/stop-notes.json` (stațiile-nod). Pune `reviewed: true` ca textul să apară.
+  Lista a ce mai ai de scris e în `data/CONTENT-TODO.md`.
+- **Actualizare automată:** workflow-ul rulează `build:gtfs`, `build:worker`,
+  `detect:changes` și `sync:content`. Când se schimbă traseul sau programul unei
+  linii, notița ei primește `needsReview: true` și dispare de pe site până o
+  recitești și pui `needsReview: false`. Linii noi primesc automat o intrare goală.
+  Local: `yarn update:data`.
+- **Alerte cu context:** în `data/alerts.json` poți adăuga `body` (text liber).
+- **Reclame:** nu apar pe `/harta`, `/planificator`, `/favorite`, `/statii/*` și
+  paginile juridice (`src/lib/ad-policy.ts`). Dacă folosești Auto ads AdSense,
+  exclude aceleași căi și în contul AdSense.

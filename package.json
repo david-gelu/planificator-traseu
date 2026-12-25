@@ -12,6 +12,8 @@
     "format": "prettier --write .",
     "build:gtfs": "node --experimental-strip-types scripts/build-gtfs.ts",
     "detect:changes": "node --experimental-strip-types scripts/detect-changes.ts",
+    "sync:content": "node --experimental-strip-types scripts/sync-content.ts",
+    "update:data": "yarn build:gtfs && yarn build:worker && yarn detect:changes && yarn sync:content",
     "build:worker": "esbuild src/lib/raptor/worker.ts --bundle --platform=browser --target=es2020 --format=esm --outfile=public/workers/raptor.js"
   },
   "dependencies": {

@@ -2,24 +2,13 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { alerts } from "@/lib/alerts";
 import { changeTypeLabels, dataChanges } from "@/lib/changes";
+import { safeHttpUrl } from "@/lib/url";
 
 const dateFormatter = new Intl.DateTimeFormat("ro-RO", {
   dateStyle: "long",
   timeStyle: "short",
   timeZone: "Europe/Bucharest",
 });
-
-function safeHttpUrl(value: string | undefined) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.href
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 export const metadata: Metadata = pageMetadata({
   title: "Alerte RATBV",
@@ -41,6 +30,7 @@ export default function AlertsPage() {
                 Linii: {alert.lines.join(", ") || "Toate liniile"}
               </p>
               <p className="text-sm">Perioadă: {alert.period}</p>
+              {alert.body && <p className="mt-2 whitespace-pre-line">{alert.body}</p>}
               {safeHttpUrl(alert.sourceUrl) && (
                 <a
                   className="mt-2 inline-block underline"

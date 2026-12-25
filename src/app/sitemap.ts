@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getGuides } from "@/lib/guides";
 import { getFeedInfo, getRoutes, getStops, routeSlug, stopSlug } from "@/lib/data";
 
 export const dynamic = "force-static";
@@ -25,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/confidentialitate",
     "/cookies",
     "/licente",
+    "/ghiduri",
   ];
 
   return [
@@ -39,6 +41,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${siteUrl}/orare/${slug}`, ...(lastModified ? { lastModified } : {}) },
       ];
     }),
+    ...getGuides().map((guide) => ({
+      url: `${siteUrl}/ghiduri/${guide.slug}`,
+      ...(lastModified ? { lastModified } : {}),
+    })),
     ...stops.map((stop) => ({
       url: `${siteUrl}/statii/${stopSlug(stop, stops)}`,
       ...(lastModified ? { lastModified } : {}),

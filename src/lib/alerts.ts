@@ -5,6 +5,8 @@ export interface ManualAlert {
   title: string;
   lines: string[];
   period: string;
+  /** Context scris de tine: ce se schimbă, cui îi afectează călătoria, ce alternative există. */
+  body?: string;
   sourceUrl?: string;
   draft?: boolean;
 }
