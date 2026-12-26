@@ -2,63 +2,63 @@
   "version": 1,
   "notes": {
     "Livada Poștei": {
-      "text": "",
-      "reviewed": false,
+      "text": "Livada Poștei e punctul din care pornesc cele mai multe linii din oraș: 35 de linii trec sau își au capătul aici, iar stația are 7 peroane diferite. Din cauza asta, nu toate autobuzele pleacă din același loc. Pe pagina fiecărui peron vezi ce linii oprește acolo.\n\nDacă ești în centru și nu știi exact cu ce vrei să mergi, aici ai cele mai mari șanse să găsești o linie spre destinația ta, direct sau cu un singur schimb.",
+      "reviewed": true,
       "lines": 35
     },
     "Primărie": {
-      "text": "",
-      "reviewed": false,
+      "text": "Primărie e o stație prin care trec 28 de linii, dar niciuna nu își are capătul aici: toate doar opresc. E între Sanitas și Livada Poștei, cu stații vecine precum Muzeu, Colorom și Biserica Neagră pe diferite linii. Are 2 peroane.\n\nE o stație practică pentru schimb în centru, pentru că ai o mulțime de linii într-un singur loc, fără să mergi până la Livada Poștei.",
+      "reviewed": true,
       "lines": 28
     },
     "Sanitas": {
-      "text": "",
-      "reviewed": false,
+      "text": "La Sanitas oprește un număr mare de linii (27), toate pe același peron. Se află pe traseul care duce dinspre Camera de Comerț spre Primărie, iar pe unele linii stațiile vecine sunt Onix și Spital Mârzescu.\n\nE o stație bună de schimb dacă mergi în zona centrală sau vrei să ajungi spre cartiere diferite fără să cobori până la Livada Poștei.",
+      "reviewed": true,
       "lines": 27
     },
     "Liceul Meșotă": {
-      "text": "",
-      "reviewed": false,
+      "text": "Liceul Meșotă e una dintre stațiile cu cele mai multe linii din rețea: 26, toate pe un singur peron. Stațiile vecine sunt, după linie, CEC, Camera de Comerț, Hidro A, Toamnei, Onix, Infostar și Sanitas.\n\nSe află pe același traseu cu Camera de Comerț, Sanitas și Primărie, deci e o alternativă de schimb dacă preferi să nu cobori chiar în Livada Poștei.",
+      "reviewed": true,
       "lines": 26
     },
     "Hidro A": {
-      "text": "",
-      "reviewed": false,
+      "text": "Hidro A are 19 linii și e o stație de schimb cu loc bun, între Patria, Toamnei și Livada Poștei. Pentru linia 37 și linia 54 este și capăt de traseu. Stațiile vecine includ Hidro B, Infostar, Liceul Meșotă și Terminal Gară.\n\nLiniile 5 și 17 trec prin Hidro A și apoi prin Hidro B, în drum spre Spitalul Județean, iar altele merg de aici spre Terminal Gară.",
+      "reviewed": true,
       "lines": 19
     },
     "Stadionul Municipal": {
-      "text": "",
-      "reviewed": false,
+      "text": "Stadionul Municipal are 7 peroane și 18 linii, iar pentru multe dintre ele este capătul traseului: 5, 5M, 9, 23B, 110, 120, 130, 131, 140, 210, 220 și TE10. Asta înseamnă că autobuzele pleacă din mai multe puncte ale zonei, nu dintr-un singur loc.\n\nDacă urci aici, verifică peronul liniei tale în pagina ei. Stațiile din apropiere au nume ca Biserica Bartolomeu, Complex Bartolomeu și Bartolomeu Gară.",
+      "reviewed": true,
       "lines": 18
     },
     "Făget": {
-      "text": "",
-      "reviewed": false,
+      "text": "Făget are 17 linii și 2 peroane. E aproape de Tractorul, Biserica Tractorul, Căprioara și Spital Tractorul, iar de aici ai legături spre Terminal Gară, Iancu Jianu și Mircea cel Bătrân.\n\nE un loc bun de schimb fără să treci prin centru. Nicio linie nu își are capătul aici, deci autobuzele doar trec.",
+      "reviewed": true,
       "lines": 17
     },
     "Toamnei": {
-      "text": "",
-      "reviewed": false,
+      "text": "Toamnei are 17 linii și 2 peroane, între Hidro A și Spitalul Județean. Stațiile vecine pe diferite linii sunt Toamnei(CEC), Liceul Meșotă, Traian, Scriitorilor și Infostar.\n\nE o stație prin care treci frecvent dacă mergi spre zona Spitalului Județean sau spre Gemenii și Complexul Mare. Pe nicio linie nu e capăt, deci nu vei găsi autobuze care stau în stație.",
+      "reviewed": true,
       "lines": 17
     },
     "Gemenii": {
-      "text": "",
-      "reviewed": false,
+      "text": "Gemenii are 4 peroane și 16 linii, între ele 6, 8, 21, 22, 25, 34 și 52. Stațiile vecine includ Complexul Mare, Panait Cerna, Brândușelor, Traian, Scriitorilor și Poligrafie. Linia 611 își are capătul aici.\n\nFiind o stație cu mai multe peroane, merită să verifici pe pagina liniei tale de care anume ai nevoie, mai ales dacă faci un schimb între două linii.",
+      "reviewed": true,
       "lines": 16
     },
     "Terminal Gară": {
-      "text": "",
-      "reviewed": false,
+      "text": "Terminal Gară are 10 peroane și 16 linii; pentru 13 dintre ele (4, 17B, 29, 35, 40, 42, 310, 320, 510, 511, 520, 540 și A1) este capătul traseului. Linia 4 te duce direct în centru.\n\nDacă ai ajuns cu trenul, nu pleacă toate liniile din același loc: fiecare linie are peronul ei. Pe pagina stației vezi lista peroanelor și liniile de la fiecare, iar pe pagina liniei afli programul.",
+      "reviewed": true,
       "lines": 16
     },
     "Vlahuță": {
-      "text": "",
-      "reviewed": false,
+      "text": "Vlahuță are 3 peroane și 16 linii, între care 1, 8, 21 și 23. Stațiile vecine pe diferite linii sunt IUS, Autogara 3, Căprioara și Brândușelor.\n\nNu e capăt pentru nicio linie, deci autobuzele doar trec. E un loc de schimb între multe linii, fără să treci prin centru.",
+      "reviewed": true,
       "lines": 16
     },
     "Onix": {
-      "text": "",
-      "reviewed": false,
+      "text": "Onix are 3 peroane și 15 linii, printre care 2, 3, 7, 16, 22 și 36. Stațiile vecine includ Universitate, Sanitas, Castanilor, Mircea cel Bătrân, Liceul Meșotă și Patria.\n\nDacă mergi spre zona Universității, o stație din apropiere pe unele linii se numește chiar Universitate. Nicio linie nu are capătul aici.",
+      "reviewed": true,
       "lines": 15
     }
   }

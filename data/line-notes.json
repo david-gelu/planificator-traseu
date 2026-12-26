@@ -2,8 +2,8 @@
   "version": 1,
   "notes": {
     "1": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 1 e un traseu scurt și simplu între centru și zona Triaj. Pleci din Livada Poștei, treci prin stațiile Teatrul Dramatic, Patria și Hidro A, apoi mergi spre Toamnei, IUS și Vlahuță, iar spre final apar Autogara 3 și RAT Brașov, înainte de capătul Triaj. Sunt 11 stații și în jur de 18 minute de drum.\n\nÎn timpul zilei autobuzul vine cam la 9 minute, deci nu e o dramă dacă ți-a scăpat unul. Hidro A și Vlahuță sunt stații prin care trec multe alte linii, așa că sunt locuri bune de schimb dacă destinația ta nu e chiar pe traseul liniei 1.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -62,8 +62,8 @@
       }
     },
     "4": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 4 leagă Terminal Gară de centrul vechi. Din gară ajungi prin Dacia, Infostar și Liceul Meșotă la Sanitas și Primărie, apoi la Livada Poștei, iar de acolo traseul continuă prin stațiile Biserica Neagră, Brâncoveanu și Piața Unirii până la capătul Tocile. Sunt 12 stații și aproximativ 20 de minute.\n\nDacă ajungi cu trenul și vrei în centru, e una dintre cele mai la îndemână variante: pleacă direct din Terminal Gară, iar în timpul zilei vine la aproximativ 9 minute. Seara intervalul crește spre 11 minute. În weekend sunt mai puține curse, deci merită să te uiți la prima și ultima plecare din tabel.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -82,8 +82,8 @@
       }
     },
     "5": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 5 traversează orașul de la Stadionul Municipal până la Roman, pe 17 stații. Trece prin Biserica Bartolomeu, Teatrul Dramatic, Patria și Hidro A, apoi prin Hidro B, Spitalul Județean, Berzei, Pompieri și Metrom, înainte de Poienelor și Roman. Un drum complet durează cam 27 de minute.\n\nE una dintre liniile cu cele mai multe curse din rețea: aproape 120 pe sens într-o zi lucrătoare, adică un autobuz la aproximativ 8 minute pe tot parcursul zilei. Dacă ai drum la Spitalul Județean, stația cu acest nume e chiar pe traseu, deci n-ai nevoie de schimb.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -102,8 +102,8 @@
       }
     },
     "6": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 6 pornește din Saturn și ajunge în centru, la Livada Poștei. Pe drum trece prin Cometei, Neptun, Complexul Mare, Gemenii și Scriitorilor, apoi prin Liceul Meșotă, Camera de Comerț, Sanitas și Primărie. Sunt 11 stații și circa 20 de minute.\n\nPrintre liniile mari, aceasta are unul dintre cele mai scurte intervale: un autobuz la aproximativ 6–7 minute, dimineața, în timpul zilei și seara. Practic, nu mai ții minte un orar, vii în stație și aștepți puțin. Stațiile din zona centrală (Sanitas, Primărie, Livada Poștei) sunt și noduri bune pentru schimb.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -142,8 +142,8 @@
       }
     },
     "8": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 8 nu trece prin centru. Leagă Rulmentul de Saturn, prin stații ca Nicolae Labiș, Ioan Ursu, Coresi, Biserica Tractorul, Făget, Căprioara, Vlahuță, Gemenii, Complexul Mare și Neptun. Sunt 15 stații și aproximativ 24 de minute.\n\nDe aceea e utilă când vrei să ajungi dintr-un cartier în altul fără să mai cobori în centru și să schimbi. Autobuzul vine la 9–10 minute în timpul zilei iar ultima cursă din Rulmentul pleacă la 23:15 în zilele lucrătoare. Făget, Vlahuță și Gemenii sunt stații unde te poți lega ușor de alte linii.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -262,8 +262,8 @@
       }
     },
     "17": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 17 face legătura între Livada Poștei și Noua, pe 17 stații. După centru trece prin Teatrul Dramatic, Patria, Hidro A și Hidro B, apoi prin Spitalul Județean, Liceul de Informatică și Berzei. Mai departe vin Poienelor, Praktiker, Metro, Aurora, Poiana Dârste, Ștrand Noua și Brazilor, înainte de capătul Noua. Un drum întreg ține cam 29 de minute.\n\nCirculă des, la 7–9 minute în zilele lucrătoare, și are peste 120 de curse pe sens. În weekend sunt mai puține (84), dar tot destule ca să nu planifici totul la minut.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -302,8 +302,8 @@
       }
     },
     "20": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 20 e cea care urcă spre Poiana Brașov. Pleacă din Livada Poștei și trece prin Bellevue Residence, Warte, Dealul Spirii, Piscului, După Iniște, Braniște și Poiana Mică, în 9 stații și aproximativ 25 de minute.\n\nSpre deosebire de liniile din oraș, aici autobuzul vine mai rar, la aproximativ 20 de minute, așa că merită să știi ora exactă a plecării și să nu te bazezi pe „vine el unul\". Programul e aproape la fel în weekend, cu plecări până seara târziu. Dacă ai de prins o cursă înapoi, verifică ultima plecare din Poiana Brașov în orarul complet al liniei.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -342,8 +342,8 @@
       }
     },
     "22": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 22 merge între Stadionul Tineretului și Saturn. Din Stadionul Tineretului treci prin Autogara 2, Morii, Opera Brașov, Rial și Iuliu Maniu, apoi prin Patria, Hidro A și Toamnei, iar apoi prin Traian, Gemenii, Complexul Mare, Neptun și Cometei, până la capătul Saturn. Sunt 15 stații și cam 22 de minute.\n\nÎn zilele lucrătoare vine la 10–12 minute. Diferența mare apare în weekend: circulă 36 de curse pe sens, față de 84 în zilele lucrătoare, deci aștepți vizibil mai mult. Dacă mergi sâmbătă sau duminică, uită-te întâi în tabel la ultima plecare.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -522,8 +522,8 @@
       }
     },
     "34": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 34 leagă zona Timiș Triaj de centru, la Livada Poștei, pe 18 stații. Din Timiș Triaj trece prin Papa Reale, CET, Diversitas, Silnef, Energo, Cernatului, Carfil, Romradiatoare și Poligrafie, apoi prin Gemenii, Scriitorilor, Toamnei, Liceul Meșotă, Camera de Comerț, Sanitas și Primărie. Drumul complet durează în jur de 27 de minute.\n\nÎn timpul săptămânii vine la 9–10 minute. În weekend circulă mult mai puțin (33 de curse pe sens, față de 85 în zilele lucrătoare), deci planifică-te dinainte dacă ai de ajuns undeva la o oră fixă.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -562,8 +562,8 @@
       }
     },
     "36": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 36 pornește din Independenței și ajunge în centru, la Livada Poștei. Trece prin Argintului, Ioan Socec, 1 Decembrie 1918, Piața Tractorul, Biserica Tractorul, Mircea cel Bătrân și Onix, apoi prin Sanitas și Primărie. Sunt 11 stații și aproximativ 19 minute.\n\nE o linie frecventă: în zilele lucrătoare vine la 7–9 minute și are peste 100 de curse pe sens. Sâmbăta și duminica sunt aproximativ 50, deci intervalele se lărgesc. Onix și Sanitas sunt stații unde poți face ușor schimb cu alte linii.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -662,8 +662,8 @@
       }
     },
     "50": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 50 unește Camera de Comerț cu Solomon, pe 13 stații. Dinspre Solomon treci prin Graft, La Moară, Podul Crețului, Învățătorilor și Junilor, apoi prin Tocile și Piața Unirii, iar mai departe prin Liceul Șaguna, Bălcescu, Star și Patria, până la Camera de Comerț. Un drum ține cam 20 de minute.\n\nAutobuzul vine la 9–11 minute în timpul săptămânii și aproximativ 57 de curse pe sens în weekend. Pentru că trece pe la Tocile și Piața Unirii, o poți folosi și pentru o plimbare spre zona veche, fără să ajungi mai întâi la Livada Poștei.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1182,8 +1182,8 @@
       }
     },
     "710": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 710 e un traseu metropolitan: leagă localitatea Săcele de Roman, trecând prin Electroprecizia, Median, Doina, Săceleana, Cernatu, Hotar, Turcheș, Baciu, Dârste Pod, Aurora, Selgros și Carrefour. Sunt 14 stații și în jur de 29 de minute pe un drum.\n\nÎncepe devreme, de la 5:00, iar ultima cursă din Garaje Săcele pleacă la 23:59. Intervalul e de 12–14 minute, mai lung decât la liniile urbane, dar programul e la fel în weekend ca în timpul săptămânii, doar cu mai puține curse (51 pe sens, față de 80).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,

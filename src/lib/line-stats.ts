@@ -242,13 +242,26 @@ export function computeLineStats(
     };
   });
 
-  const hubByName = new Map<string, number>();
-  const shared = new Map<string, number>();
-  for (const stopId of referenceStops) {
-    const others = (routing.stopLines[stopId] ?? []).filter((id) => id !== routeId);
+  // Peroanele cu același nume formează o singură stație pentru pasager: liniile se
+  // adună pe nume, nu pe ID de peron.
+  const linesByName = new Map<string, Set<string>>();
+  for (const [stopId, lines] of Object.entries(routing.stopLines)) {
     const name = lookups.stopName(stopId);
-    hubByName.set(name, Math.max(hubByName.get(name) ?? 0, others.length));
-    for (const other of others) shared.set(other, (shared.get(other) ?? 0) + 1);
+    const set = linesByName.get(name) ?? new Set<string>();
+    for (const line of lines) set.add(line);
+    linesByName.set(name, set);
+  }
+  const hubByName = new Map<string, number>();
+  const shared = new Map<string, Set<string>>();
+  for (const stopId of referenceStops) {
+    const name = lookups.stopName(stopId);
+    const others = Array.from(linesByName.get(name) ?? []).filter((id) => id !== routeId);
+    hubByName.set(name, others.length);
+    for (const other of others) {
+      const names = shared.get(other) ?? new Set<string>();
+      names.add(name);
+      shared.set(other, names);
+    }
   }
 
   return {
@@ -261,10 +274,10 @@ export function computeLineStats(
       .sort((a, b) => b.otherLines - a.otherLines || a.name.localeCompare(b.name, "ro"))
       .slice(0, 4),
     connections: Array.from(shared.entries())
-      .map(([id, sharedStops]) => ({
+      .map(([id, names]) => ({
         routeId: id,
         shortName: lookups.routeShortName(id),
-        sharedStops,
+        sharedStops: names.size,
       }))
       .sort(
         (a, b) =>

@@ -9,8 +9,8 @@ import {
   topInterchanges,
   type Connection,
 } from "./guide-facts";
-import { formatClock, formatDateRo, minutesText } from "./line-stats";
-import { getRepresentativeDates } from "./line-summary";
+import { formatClock, formatDateRo, minutesText, ro, stopsText } from "./line-stats";
+import { getLineSummary, getRepresentativeDates } from "./line-summary";
 
 export interface GuideTable {
   headers: string[];
@@ -140,7 +140,7 @@ function build(): Guide[] {
   // 8. Schimbări recente
   const recent = dataChanges.slice(0, 6);
 
-  return [
+  const guides: Guide[] = [
     {
       slug: "poiana-brasov-cu-autobuzul",
       title: "Cum ajungi la Poiana Brașov cu autobuzul",
@@ -415,6 +415,242 @@ function build(): Guide[] {
       ],
     },
   ];
+
+  // ---- secțiuni suplimentare, calculate din feed + explicații ----
+  const stopNames = new Map(stops.map((stop) => [stop.id, stop.name]));
+  const routeByShort = (shortName: string) => routes.find((route) => route.shortName === shortName);
+  const pathNames = (shortName: string, directionId = 0) => {
+    const route = routeByShort(shortName);
+    if (!route) return [] as string[];
+    const groups = new Map<string, string[]>();
+    for (const trip of routing.trips) {
+      if (trip.routeId !== route.id || trip.directionId !== directionId) continue;
+      groups.set(trip.stopIds.join(">"), trip.stopIds);
+    }
+    const counts = new Map<string, number>();
+    for (const trip of routing.trips) {
+      if (trip.routeId !== route.id || trip.directionId !== directionId) continue;
+      const key = trip.stopIds.join(">");
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const best = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0];
+    if (!best) return [];
+    return (groups.get(best[0]) ?? [])
+      .map((id) => stopNames.get(id) ?? id)
+      .filter((name, index, all) => name !== all[index - 1]);
+  };
+  const lineSentences = (shortName: string) => {
+    const route = routeByShort(shortName);
+    return route ? (getLineSummary(route.id)?.sentences ?? []) : [];
+  };
+
+  const platformCounts = new Map<string, number>();
+  for (const stop of stops) {
+    if ((routing.stopLines[stop.id]?.length ?? 0) > 0) {
+      platformCounts.set(stop.name, (platformCounts.get(stop.name) ?? 0) + 1);
+    }
+  }
+  const multiPlatform = Array.from(platformCounts.entries()).filter(([, count]) => count > 1);
+  const biggestStations = multiPlatform.sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  const lineHospitalCount = new Map<string, number>();
+  for (const hospital of hospitals) {
+    for (const line of hospital.lines) lineHospitalCount.set(line, (lineHospitalCount.get(line) ?? 0) + 1);
+  }
+  const multiHospitalLines = Array.from(lineHospitalCount.entries())
+    .filter(([, count]) => count > 1)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ro", { numeric: true }))
+    .slice(0, 8);
+  const busiestHospital = [...hospitals].sort((a, b) => b.lines.length - a.lines.length)[0];
+
+  const line4 = getLineSummary(routeByShort("4")?.id ?? "")?.stats.directions[0];
+  const line4Weekday = line4?.days.weekday;
+
+  const extras: Record<string, GuideSection[]> = {
+    "poiana-brasov-cu-autobuzul": [
+      {
+        heading: "Cum arată drumul",
+        paragraphs: [
+          pathNames("20").length
+            ? `Linia 20 face legătura directă dintre centru și stațiune. Pe sensul spre Poiana Brașov trece prin ${pathNames("20").join(", ")}. Sunt ${stopsText(pathNames("20").length)}, deci autobuzul oprește rar și drumul e mai rapid decât la o linie urbană obișnuită.`
+            : "Liniile spre Poiana Brașov au mai puține stații decât cele urbane, deci drumul merge repede.",
+          "Pentru că traseul urcă în afara orașului, intervalele dintre curse sunt mai lungi decât în oraș. De aceea contează să știi ora exactă a plecării, nu doar „cam când vine un autobuz”.",
+        ],
+      },
+      {
+        heading: "Programul liniei 20",
+        paragraphs: lineSentences("20"),
+        links: lineLinks(["20"]),
+      },
+      {
+        heading: "Întrebări frecvente",
+        list: [
+          "Pot ajunge seara? Verifică ultima plecare din Poiana Brașov spre oraș, nu doar pe cea din centru. Orele sunt în orarul complet al liniei, pe sensul opus.",
+          "Trebuie să schimb autobuzul? Dacă pleci din centru, linia 20 merge direct. Din alte zone ale orașului, planificatorul îți arată cea mai simplă combinație, de obicei cu un schimb în centru.",
+          "Informații despre bilete și abonamente? Acestea sunt stabilite de RATBV; aplicația nu le afișează. Le găsești pe site-ul operatorului.",
+        ],
+      },
+    ],
+    "de-la-gara-in-centru": [
+      {
+        heading: "Cum arată drumul cu linia 4",
+        paragraphs: [
+          pathNames("4").length
+            ? `Linia 4 pornește din Terminal Gară și trece prin ${pathNames("4").slice(1, -1).join(", ")}, apoi ajunge la ${pathNames("4")[pathNames("4").length - 1]}. Pe sensul acesta sunt ${stopsText(pathNames("4").length)}.`
+            : "Linia 4 leagă Terminal Gară de centru.",
+          "Primărie și Livada Poștei sunt stații apropiate pe același traseu, dar nu sunt aceleași stații. Primărie e o oprire intermediară; Livada Poștei este un nod mare, unde multe linii își au capătul.",
+        ],
+        links: lineLinks(["4"]),
+      },
+      {
+        heading: "Programul liniei 4",
+        paragraphs: lineSentences("4"),
+      },
+      {
+        heading: "Primărie sau Livada Poștei?",
+        paragraphs: [
+          `În feed, la Primărie opresc ${ro(linesAtStopNames(routing, routes, stops, ["Primărie"]).length, "linie", "linii", "linii")}, iar la Livada Poștei ${ro(linesAtStopNames(routing, routes, stops, [CENTER]).length, "linie", "linii", "linii")}. Dacă destinația ta e în centru, alege stația cea mai apropiată pe hartă; dacă urmează un schimb, Livada Poștei are mai multe variante.`,
+        ],
+        links: [
+          { label: "Stația Primărie", href: "/statii/primarie" },
+          { label: "Stația Livada Poștei", href: "/statii/livada-postei" },
+        ],
+      },
+    ],
+    "autobuze-spre-spitale": [
+      {
+        heading: "Cum alegi stația potrivită",
+        paragraphs: [
+          busiestHospital
+            ? `Stația cu cele mai multe linii dintre cele de mai sus este ${busiestHospital.name}, cu ${ro(busiestHospital.lines.length, "linie", "linii", "linii")}. Asta nu înseamnă neapărat că e cea mai aproape de intrarea căutată de tine, ci doar că ai mai multe variante de autobuz.`
+            : "",
+          "Dacă ai o programare la o oră fixă, alege varianta cu un autobuz mai devreme decât strictul necesar și ia în calcul mersul pe jos de la stație la intrare. Pentru persoane cu mobilitate redusă, verifică înainte pe hartă cât e de la stație până la intrarea dorită.",
+        ].filter(Boolean),
+      },
+      {
+        heading: "Linii care ajung la mai multe spitale",
+        paragraphs: multiHospitalLines.length
+          ? ["Unele linii opresc la stații de spital diferite, utile dacă îți schimbi planul pe parcurs sau dacă mergi între două unități."]
+          : ["În feedul actual nu există linii care să oprească la mai multe stații cu nume de spital."],
+        table: multiHospitalLines.length
+          ? {
+              headers: ["Linia", "Stații de spital pe traseu"],
+              rows: multiHospitalLines.map(([line, count]) => [line, String(count)]),
+            }
+          : undefined,
+      },
+      {
+        heading: "Înainte să pleci",
+        list: [
+          "Pune numele stației de spital ca destinație în planificator și alege „Ajung până la” cu ora programării.",
+          "Planifică și întoarcerea: nu știi cât durează la spital, deci nu te baza pe o singură plecare fixă. Verifică ultima cursă pe linia pe care o vei lua.",
+          "Dacă faci un schimb, alege o stație cu mai multe linii; vezi ghidul despre nodurile de transfer.",
+        ],
+        links: [
+          { label: "Noduri de transfer", href: "/ghiduri/noduri-de-transfer" },
+          { label: "Planificator de călătorii", href: "/planificator" },
+        ],
+      },
+    ],
+    "noduri-de-transfer": [
+      {
+        heading: "De ce o stație are mai multe peroane",
+        paragraphs: [
+          `Multe stații mari au mai multe puncte de oprire sub același nume, pentru direcții diferite sau linii diferite. În feed, ${multiPlatform.length} nume de stații au mai multe peroane. Cele mai mari: ${biggestStations.map(([name, count]) => `${name} (${count})`).join(", ")}.`,
+          "Când faci un schimb, nu presupune că ambele autobuze opresc în același loc. Pagina stației îți arată peroanele și liniile fiecăruia, iar planificatorul include mersul pe jos între ele.",
+        ],
+        links: [{ label: "Toate stațiile", href: "/statii" }],
+      },
+    ],
+    "cum-citesti-orarul": [
+      {
+        heading: "Un exemplu concret: linia 4",
+        paragraphs:
+          line4 && line4Weekday
+            ? [
+                `Pe sensul ${line4.from} → ${line4.to}, prima plecare în zilele lucrătoare este la ${formatClock(line4Weekday.first)}, iar ultima la ${formatClock(line4Weekday.last)}. În tabel, coloana „Curse” spune câte plecări sunt în ziua respectivă (${line4Weekday.count}).`,
+                `Coloanele cu intervale îți spun cât aștepți, de regulă: ${[line4Weekday.bands.morning.headwayMinutes, line4Weekday.bands.midday.headwayMinutes, line4Weekday.bands.evening.headwayMinutes].filter((value) => value !== null).map((value) => minutesText(value as number)).join(", ")} în cele trei benzi. Dacă ți-a scăpat un autobuz, ăsta e timpul mediu până la următorul.`,
+              ]
+            : ["Pe pagina fiecărei linii vezi un tabel cu prima și ultima plecare și intervalele medii."],
+        links: lineLinks(["4"]),
+      },
+      {
+        heading: "Greșeli frecvente",
+        list: [
+          "Să citești doar sensul care nu e al tău: verifică întotdeauna capătul de unde pleci.",
+          "Să te bazezi pe ultima plecare din capăt pentru o stație intermediară: adaugă timpul de parcurs până acolo.",
+          "Să uiți că sâmbăta și duminica programul e mai rar: tabelul are rânduri separate pentru fiecare tip de zi.",
+        ],
+      },
+    ],
+    "program-de-sarbatori": [
+      {
+        heading: "Cum te pregătești",
+        list: [
+          "Cu o zi înainte, deschide pagina liniei tale și compară programul de sâmbătă și duminică cu cel obișnuit.",
+          "Dacă vezi „program diferit” în tabelul de mai sus, tratează-l cu atenție: feedul poate avea un orar special, dar verifică-l pe site-ul RATBV.",
+          "În planificator, alege data exactă a zilei în care călătorești; rezultatele se calculează pentru acea zi.",
+        ],
+        links: [{ label: "Planificator de călătorii", href: "/planificator" }],
+      },
+      {
+        heading: "De ce contează",
+        paragraphs: [
+          "În zilele libere, mulți oameni pleacă din oraș sau se mută în alte locuri, iar programul poate fi mai redus. Un autobuz care vine la 10 minute într-o zi de luni poate veni la 30 de minute într-o duminică. Planifică-ți ora de plecare pe baza programului zilei respective, nu a celui obișnuit.",
+        ],
+      },
+    ],
+    "cum-folosesti-planificatorul": [
+      {
+        heading: "Exemple de căutări",
+        list: [
+          poianaFromStation.length
+            ? `De la ${STATION} la Poiana Brașov: există ${ro(poianaFromStation.length, "linie directă", "linii directe", "linii directe")}, deci planificatorul o va arăta fără schimb.`
+            : `De la ${STATION} la Poiana Brașov: în feedul actual nu există linie directă. Planificatorul propune un schimb, de obicei prin centru.`,
+          `De la ${STATION} la ${CENTER}: ${toCenter.length ? `există ${ro(toCenter.length, "linie directă", "linii directe", "linii directe")}` : "nu există linie directă"}.`,
+          "Dacă ai o oră limită (de exemplu, o programare), alege „Ajung până la” și ora la care trebuie să ajungi.",
+        ],
+      },
+      {
+        heading: "Ce faci dacă nu apare nimic",
+        list: [
+          "Încearcă o altă oră: seara sau noaptea pot exista puține curse.",
+          "Alege o stație apropiată, nu doar una exactă: uneori mersul pe jos de 3–4 minute deschide mai multe variante.",
+          "Verifică dacă ai ales corect data; în zilele libere programul diferă.",
+        ],
+      },
+    ],
+    "schimbari-de-program": [
+      {
+        heading: "Cum îți verifici linia",
+        paragraphs: [
+          "Dacă folosești zilnic o linie, deschide-i pagina după fiecare anunț de modificare. Tabelul cu prima și ultima plecare și intervalele se actualizează automat la fiecare reîncărcare a datelor.",
+          "Dacă ți se pare că orarul din aplicație nu mai corespunde cu ce vezi în stație, verifică pe site-ul RATBV; feedul este comunitar și poate rămâne în urmă.",
+        ],
+      },
+      {
+        heading: "Ce înseamnă fiecare tip de modificare",
+        list: [
+          "Linii: o linie nouă, eliminată sau redenumită. Verifică dacă obișnuita ta linie mai există și cum se numește acum.",
+          "Traseu: stațiile sau drumul liniei s-au schimbat. Poți ajunge la o altă stație decât cea de care erai obișnuit.",
+          "Program: orele curselor sau zilele în care circulă s-au modificat. Te interesează prima și ultima plecare.",
+          "Planificator și date: algoritmul sau pachetul de date a fost actualizat; variantele propuse pot diferi față de înainte.",
+        ],
+      },
+      {
+        heading: "De ce se schimbă orarele",
+        paragraphs: [
+          "Programul se poate schimba din cauza lucrărilor la drum, a diferențelor dintre sezoane sau a unor decizii ale operatorului. Un traseu deviat sau o stație mutată se vede în aplicație doar după ce feedul este actualizat.",
+        ],
+      },
+    ],
+  };
+
+  return guides.map((guide) => {
+    const added = extras[guide.slug] ?? [];
+    const last = guide.sections[guide.sections.length - 1];
+    return { ...guide, sections: [...guide.sections.slice(0, -1), ...added, last] };
+  });
 }
 
 let cache: Guide[] | null = null;

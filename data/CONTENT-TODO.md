@@ -4,20 +4,8 @@ Generat automat de `yarn sync:content`. Editează `data/line-notes.json`:
 scrie `text` (100–150 de cuvinte, în cuvintele tale), apoi pune `reviewed: true`.
 După o schimbare de traseu/program, recitește notița și pune `needsReview: false`.
 
-## De scris (100)
+## De scris (76)
 
-- **Linia 1** (prioritară) — Livada Poștei → Triaj: fără text editorial
-- **Linia 4** (prioritară) — Terminal Gară → Tocile: fără text editorial
-- **Linia 5** (prioritară) — Stadionul Municipal → Roman: fără text editorial
-- **Linia 6** (prioritară) — Saturn → Livada Poștei: fără text editorial
-- **Linia 8** (prioritară) — Rulmentul → Saturn: fără text editorial
-- **Linia 17** (prioritară) — Livada Poștei → Noua: fără text editorial
-- **Linia 20** (prioritară) — Livada Poștei → Poiana Brașov: fără text editorial
-- **Linia 22** (prioritară) — Stadionul Tineretului → Saturn: fără text editorial
-- **Linia 34** (prioritară) — Timiș Triaj → Livada Poștei: fără text editorial
-- **Linia 36** (prioritară) — Independenței → Livada Poștei: fără text editorial
-- **Linia 50** (prioritară) — Solomon → Camera de Comerț: fără text editorial
-- **Linia 710** (prioritară) — Garaje Săcele → Roman: fără text editorial
 - Linia 2 — Livada Poștei → Rulmentul: fără text editorial
 - Linia 2B — Livada Poștei → Rulmentul: fără text editorial
 - Linia 3 — Stadionul Tineretului → Valea Cetății: fără text editorial
@@ -94,16 +82,4 @@ După o schimbare de traseu/program, recitește notița și pune `needsReview: f
 - Linia TE17T — Livada Poștei → Conforest: fără text editorial
 - Linia TE18 — Șirul Beethoven → Morii: fără text editorial
 - Linia XMAS — Roman → Roman: fără text editorial
-- **Stația Livada Poștei** (prioritară): nod de transfer (35 linii), fără text editorial
-- **Stația Primărie** (prioritară): nod de transfer (28 linii), fără text editorial
-- **Stația Sanitas** (prioritară): nod de transfer (27 linii), fără text editorial
-- **Stația Liceul Meșotă** (prioritară): nod de transfer (26 linii), fără text editorial
-- **Stația Hidro A** (prioritară): nod de transfer (19 linii), fără text editorial
-- **Stația Stadionul Municipal** (prioritară): nod de transfer (18 linii), fără text editorial
-- **Stația Făget** (prioritară): nod de transfer (17 linii), fără text editorial
-- **Stația Toamnei** (prioritară): nod de transfer (17 linii), fără text editorial
-- **Stația Gemenii** (prioritară): nod de transfer (16 linii), fără text editorial
-- **Stația Terminal Gară** (prioritară): nod de transfer (16 linii), fără text editorial
-- **Stația Vlahuță** (prioritară): nod de transfer (16 linii), fără text editorial
-- **Stația Onix** (prioritară): nod de transfer (15 linii), fără text editorial
 
