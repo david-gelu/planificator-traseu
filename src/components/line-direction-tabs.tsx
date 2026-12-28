@@ -35,9 +35,10 @@ export function LineDirectionTabs({
     <Tabs
       key={firstDirection.id}
       defaultValue={String(firstDirection.id)}
-      className="mb-8"
+      className="mb-8 grid"
+      orientation="vertical"
     >
-      <TabsList variant="line" aria-label="Sensul traseului">
+      <TabsList aria-label="Sensul traseului" className="w-full">
         {directions.map((direction) => (
           <TabsTrigger key={direction.id} value={String(direction.id)}>
             Sens {direction.id === 0 ? "dus" : "întors"}

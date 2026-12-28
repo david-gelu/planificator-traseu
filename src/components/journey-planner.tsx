@@ -9,6 +9,9 @@ import { Calendar } from "@/components/calendar";
 import { Combobox } from "@/components/ui/combobox";
 import { NetworkMapLoader } from "@/components/network-map-loader";
 import { createMapRoutes } from "@/lib/map-data";
+import { buildJourneyOverlay } from "@/lib/journey-map";
+import { createPlannerStopOptions } from "@/lib/planner-stops";
+import { explainNoResults } from "@/lib/planner-diagnostics";
 import type { GtfsRoute, GtfsStop, RoutingPackage } from "@/lib/data";
 import type { Journey, JourneyRequest } from "@/lib/raptor";
 
@@ -22,55 +25,6 @@ interface RoutingWorker extends Worker {
         }>,
       ) => void)
     | null;
-}
-
-type PlannerStopOption = {
-  stop: GtfsStop;
-  label: string;
-};
-
-function stopDistanceMeters(first: GtfsStop, second: GtfsStop) {
-  return Math.hypot(
-    (first.lat - second.lat) * 111000,
-    (first.lon - second.lon) * 75000,
-  );
-}
-
-function createPlannerStopOptions(stops: GtfsStop[]): PlannerStopOption[] {
-  const groups: Array<{ nameKey: string; stops: GtfsStop[] }> = [];
-
-  for (const stop of stops) {
-    const nameKey = stop.name.trim().toLocaleLowerCase("ro") || stop.id;
-    const group = groups.find(
-      (candidate) =>
-        candidate.nameKey === nameKey &&
-        stopDistanceMeters(candidate.stops[0], stop) <= 500,
-    );
-
-    if (group) group.stops.push(stop);
-    else groups.push({ nameKey, stops: [stop] });
-  }
-
-  const locationsPerName = new Map<string, number>();
-  for (const group of groups) {
-    locationsPerName.set(
-      group.nameKey,
-      (locationsPerName.get(group.nameKey) ?? 0) + 1,
-    );
-  }
-
-  return groups.map((group) => {
-    const stop = group.stops[0];
-    const label = stop.name.trim();
-    const hasMultipleLocations = (locationsPerName.get(group.nameKey) ?? 0) > 1;
-
-    return {
-      stop,
-      label: hasMultipleLocations
-        ? `${label} (${stop.lat.toFixed(3)}, ${stop.lon.toFixed(3)})`
-        : label,
-    };
-  });
 }
 
 function formatTime(seconds: number) {
@@ -94,6 +48,15 @@ export function JourneyPlanner() {
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [searched, setSearched] = useState<{
+    origin: GtfsStop;
+    destination: GtfsStop;
+    date: string;
+    timeSeconds: number;
+    mode: "depart-at" | "arrive-by";
+  } | null>(null);
+  const [mapResetKey, setMapResetKey] = useState(0);
+  const mapSectionRef = useRef<HTMLElement | null>(null);
   const workerRef = useRef<RoutingWorker | null>(null);
   const requestId = useRef(0);
 
@@ -118,8 +81,6 @@ export function JourneyPlanner() {
         const data = (await response.json()) as RoutingPackage;
         if (!cancelled) {
           setRouting(data);
-          setOriginId(data.stops[0]?.id ?? "");
-          setDestinationId(data.stops[1]?.id ?? "");
         }
       })
       .catch((cause: unknown) => {
@@ -137,9 +98,9 @@ export function JourneyPlanner() {
     };
   }, []);
 
-  const allStops = routing?.stops ?? [];
+  const allStops = useMemo(() => routing?.stops ?? [], [routing]);
   const stops = useMemo(
-    () => createPlannerStopOptions(routing?.stops ?? []),
+    () => createPlannerStopOptions(routing?.stops ?? [], routing?.stopLines ?? {}),
     [routing],
   );
   const stopOptions = useMemo(
@@ -186,6 +147,56 @@ export function JourneyPlanner() {
     return direction ? String(direction.id) : undefined;
   }, [mapRoutes, selectedJourney, selectedMapRouteIds]);
 
+  const stopsById = useMemo(
+    () => new Map(allStops.map((stop) => [stop.id, stop])),
+    [allStops],
+  );
+  const previewOrigin =
+    searched?.origin ?? stops.find((option) => option.stop.id === originId)?.stop ?? null;
+  const previewDestination =
+    searched?.destination ??
+    stops.find((option) => option.stop.id === destinationId)?.stop ??
+    null;
+  const overlay = useMemo(
+    () =>
+      buildJourneyOverlay(
+        selectedJourney?.legs,
+        stopsById,
+        previewOrigin,
+        previewDestination,
+      ),
+    [selectedJourney, stopsById, previewOrigin, previewDestination],
+  );
+  const noResultReasons = useMemo(
+    () =>
+      routing && searched && hasSearched && !busy && !error && journeys.length === 0
+        ? explainNoResults({ routing, ...searched })
+        : [],
+    [routing, searched, hasSearched, busy, error, journeys.length],
+  );
+
+  function resetResults() {
+    setJourneys([]);
+    setSelectedJourneyIndex(0);
+    setHasSearched(false);
+    setSearched(null);
+    setError("");
+  }
+
+  function showOnMap(index: number) {
+    setSelectedJourneyIndex(index);
+    // Se schimbă cheia chiar dacă varianta e aceeași, ca harta să revină la varianta
+    // afișată în listă după ce ai ales altă linie direct pe hartă.
+    setMapResetKey((value) => value + 1);
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      mapSectionRef.current?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
+
   async function search() {
     if (!routing) {
       setError("Datele de transport încă se încarcă.");
@@ -200,9 +211,17 @@ export function JourneyPlanner() {
       return;
     }
 
+    const date = [
+      departureDateTime.getFullYear(),
+      String(departureDateTime.getMonth() + 1).padStart(2, "0"),
+      String(departureDateTime.getDate()).padStart(2, "0"),
+    ].join("");
+    const timeSeconds =
+      departureDateTime.getHours() * 3600 + departureDateTime.getMinutes() * 60;
     setError("");
     setJourneys([]);
     setSelectedJourneyIndex(0);
+    setSearched({ origin, destination, date, timeSeconds, mode });
     setHasSearched(true);
     setBusy(true);
     try {
@@ -217,14 +236,8 @@ export function JourneyPlanner() {
       const request: JourneyRequest = {
         origin: { lat: origin.lat, lon: origin.lon },
         destination: { lat: destination.lat, lon: destination.lon },
-        date: [
-          departureDateTime.getFullYear(),
-          String(departureDateTime.getMonth() + 1).padStart(2, "0"),
-          String(departureDateTime.getDate()).padStart(2, "0"),
-        ].join(""),
-        timeSeconds:
-          departureDateTime.getHours() * 3600 +
-          departureDateTime.getMinutes() * 60,
+        date,
+        timeSeconds,
         mode,
         windowMinutes: 60,
         maxTransfers: 4,
@@ -272,7 +285,10 @@ export function JourneyPlanner() {
             ),
           }))
           .sort((a, b) => a.distance - b.distance)[0];
-        if (closest) setOriginId(closest.stop.id);
+        if (closest) {
+          setOriginId(closest.stop.id);
+          resetResults();
+        }
       },
       () =>
         setError(
@@ -304,10 +320,7 @@ export function JourneyPlanner() {
       return;
     }
 
-    setJourneys([]);
-    setSelectedJourneyIndex(0);
-    setHasSearched(false);
-    setError("");
+    resetResults();
     if (target === "origin") setOriginId(closest.stop.id);
     else setDestinationId(closest.stop.id);
   }
@@ -330,7 +343,10 @@ export function JourneyPlanner() {
               aria-label="Stația de plecare"
               options={stopOptions}
               value={originId}
-              onValueChange={setOriginId}
+              onValueChange={(value) => {
+                setOriginId(value);
+                resetResults();
+              }}
               placeholder="Alege stația de plecare"
               searchPlaceholder="Caută stația de plecare..."
             />
@@ -342,7 +358,10 @@ export function JourneyPlanner() {
               aria-label="Stația de destinație"
               options={stopOptions}
               value={destinationId}
-              onValueChange={setDestinationId}
+              onValueChange={(value) => {
+                setDestinationId(value);
+                resetResults();
+              }}
               placeholder="Alege destinația"
               searchPlaceholder="Caută stația de destinație..."
             />
@@ -409,6 +428,39 @@ export function JourneyPlanner() {
           {error}
         </p>
       )}
+      {searched && hasSearched && !busy && (
+        <section
+          className="mt-6 rounded-lg border bg-card p-4"
+          aria-labelledby="search-summary-heading"
+        >
+          <h2 id="search-summary-heading" className="mb-1 text-lg font-semibold">
+            Căutarea ta
+          </h2>
+          <p className="text-sm">
+            <span className="font-medium">{searched.origin.name}</span> →{" "}
+            <span className="font-medium">{searched.destination.name}</span>
+            <span className="text-muted-foreground">
+              {" · "}
+              {searched.mode === "depart-at" ? "plecare" : "sosire"} {formatTime(searched.timeSeconds)}
+              {" · "}
+              {searched.date.slice(6, 8)}.{searched.date.slice(4, 6)}.{searched.date.slice(0, 4)}
+            </span>
+          </p>
+          {journeys.length === 0 && noResultReasons.length > 0 && (
+            <div role="status" className="mt-3 space-y-1 text-sm">
+              <p className="font-medium">Nu am găsit variante pentru această căutare.</p>
+              {noResultReasons.map((reason) => (
+                <p key={reason} className="text-muted-foreground">
+                  {reason}
+                </p>
+              ))}
+              <p className="text-muted-foreground">
+                Harta de mai jos arată plecarea (A) și destinația (B).
+              </p>
+            </div>
+          )}
+        </section>
+      )}
       {journeys.length > 0 && (
         <section className="mt-8" aria-labelledby="results-heading">
           <h2 id="results-heading" className="mb-4 text-2xl font-bold">
@@ -444,11 +496,11 @@ export function JourneyPlanner() {
                       selectedJourneyIndex === index ? "default" : "outline"
                     }
                     aria-pressed={selectedJourneyIndex === index}
-                    onClick={() => setSelectedJourneyIndex(index)}
+                    onClick={() => showOnMap(index)}
                     className="w-fit"
                   >
                     {selectedJourneyIndex === index
-                      ? "Afișată pe hartă"
+                      ? "Afișată pe hartă · arată din nou"
                       : `Arată varianta ${index + 1} pe hartă`}
                   </Button>
                 </CardHeader>
@@ -492,14 +544,22 @@ export function JourneyPlanner() {
         </section>
       )}
       {routing && (
-        <section className="mt-8" aria-labelledby="planner-map-heading">
+        <section
+          ref={mapSectionRef}
+          className="mt-8 scroll-mt-4"
+          aria-labelledby="planner-map-heading"
+        >
           <h2 id="planner-map-heading" className="mb-4 text-2xl font-bold">
             {selectedJourney
               ? `Harta variantei ${selectedJourneyIndex + 1}`
-              : "Harta rețelei"}
+              : searched
+                ? "Harta căutării"
+                : "Harta rețelei"}
           </h2>
           <NetworkMapLoader
             key={[
+              mapResetKey,
+              searched ? `${searched.origin.id}>${searched.destination.id}` : "-",
               selectedJourneyIndex,
               selectedJourney?.departureTime,
               selectedJourney?.arrivalTime,
@@ -513,14 +573,15 @@ export function JourneyPlanner() {
             }
             initialSelectedDirectionId={selectedMapDirectionId}
             showLegend={false}
+            highlights={overlay.highlights}
+            walkLines={overlay.walkLines}
+            fitOnlyHighlights={overlay.highlights.length > 0}
           />
         </section>
       )}
-      {routing && journeys.length === 0 && !busy && !error && (
+      {routing && journeys.length === 0 && !busy && !error && !hasSearched && (
         <p role="status" className="mt-6 text-muted-foreground">
-          {hasSearched
-            ? "Nu am găsit variante pentru această căutare. Încearcă altă oră sau alte stații."
-            : "Completează căutarea pentru a vedea variante."}
+          Alege plecarea și destinația, apoi apasă „Caută variante”. Stațiile alese apar pe hartă.
         </p>
       )}
       {routing && routes.length === 0 && (

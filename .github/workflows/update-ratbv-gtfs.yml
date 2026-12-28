@@ -55,7 +55,7 @@ jobs:
       - name: Check for data changes
         id: changes
         run: |
-          git add public/data public/workers/raptor.js data/changes.json data/change-state.json data/line-notes.json data/stop-notes.json data/content-state.json data/content-todo.json data/CONTENT-TODO.md
+          git add public/data public/workers/raptor.js data/changes.json data/change-state.json data/line-notes.json data/stop-notes.json data/content-state.json data/CONTENT-TODO.md
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

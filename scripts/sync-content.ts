@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
  * - creează o intrare pentru fiecare linie nouă în `data/line-notes.json`;
  * - când se schimbă traseul / programul / numele unei linii, notița ei este
  *   marcată `needsReview` și ascunsă pe site până o recitești;
- * - scrie `data/content-todo.json` și `data/CONTENT-TODO.md` cu ce mai ai de scris.
+ * - scrie `data/CONTENT-TODO.md` cu ce mai ai de scris sau de revizuit.
  */
 
 export interface RouteInput {
@@ -94,7 +94,7 @@ export function syncStopNotes(
       routeId: "",
       kind: "de scris" as const,
       priority: true,
-      reason: `nod de transfer (${hub.lines} linii), fără text editorial`,
+      reason: `nod de transfer cu ${hub.lines} linii, de scris`,
     }));
   return { file: { version: 1, notes }, todo };
 }
@@ -233,7 +233,7 @@ export function syncNotes(input: {
         priority: note.priority,
         reason: note.text.trim()
           ? "text scris, dar nemarcat reviewed: true"
-          : "fără text editorial",
+          : "de scris",
       });
     }
   }
@@ -260,8 +260,10 @@ export function todoMarkdown(todo: TodoItem[], notes: NotesFile) {
     "După o schimbare de traseu/program, recitește notița și pune `needsReview: false`.",
     "",
   ];
+  const optional = todo.filter((item) => item.kind === "de scris" && !item.priority);
+  const listed = todo.filter((item) => !optional.includes(item));
   for (const kind of ["de revizuit", "de scris"] as const) {
-    const items = todo.filter((item) => item.kind === kind);
+    const items = listed.filter((item) => item.kind === kind);
     if (!items.length) continue;
     lines.push(`## ${kind[0].toUpperCase()}${kind.slice(1)} (${items.length})`, "");
     for (const item of items) {
@@ -272,6 +274,12 @@ export function todoMarkdown(todo: TodoItem[], notes: NotesFile) {
       );
     }
     lines.push("");
+  }
+  if (optional.length) {
+    lines.push(
+      `Alte ${optional.length} linii nu au text editorial; este opțional, pagina lor are oricum rezumatul calculat din date.`,
+      "",
+    );
   }
   return `${lines.join("\n")}\n`;
 }
@@ -317,7 +325,6 @@ function main() {
 
   writeFileSync(notesPath, `${JSON.stringify(result.notes, null, 2)}\n`);
   writeFileSync(statePath, `${JSON.stringify(result.state, null, 2)}\n`);
-  writeFileSync(join(root, "data", "content-todo.json"), `${JSON.stringify(result.todo, null, 2)}\n`);
   writeFileSync(join(root, "data", "CONTENT-TODO.md"), todoMarkdown(result.todo, result.notes));
 
   const review = result.todo.filter((item) => item.kind === "de revizuit").length;

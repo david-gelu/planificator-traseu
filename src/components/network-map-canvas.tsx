@@ -11,6 +11,7 @@ import type {
 import "maplibre-gl/dist/maplibre-gl.css";
 import { readIsDark, subscribeToTheme } from "@/lib/map-theme";
 import { OFFSET_PER_ROUTE_PIXELS } from "@/lib/shared-route-offsets";
+import type { MapHighlight } from "@/lib/journey-map";
 
 type MapLibreModule = typeof import("maplibre-gl");
 
@@ -43,6 +44,12 @@ export type NetworkMapCanvasProps = {
   /** Zoom maxim la potrivirea hărții pe traseele vizibile. */
   fitMaxZoom: number;
   onToggleRoute: (routeId: string) => void;
+  /** Plecare, destinație, urcări și coborâri ale unei călătorii. */
+  highlights?: MapHighlight[];
+  /** Porțiuni pe jos, ca linii punctate [lat, lon]. */
+  walkLines?: Array<Array<[number, number]>>;
+  /** Cu marcaje, harta se potrivește pe ele, nu pe toate traseele afișate. */
+  fitOnlyHighlights?: boolean;
   ariaLabel: string;
   className?: string;
 };
@@ -69,6 +76,8 @@ export const MAP_MAX_ZOOM = 18;
 
 const ROUTES_SOURCE = "network-routes";
 const STOPS_SOURCE = "network-stops";
+const WALK_SOURCE = "journey-walk";
+const WALK_LAYER = "journey-walk-line";
 const ROUTES_HALO_LAYER = "network-routes-halo";
 const ROUTES_LINE_LAYER = "network-routes-line";
 const ROUTES_HIT_LAYER = "network-routes-hit";
@@ -85,6 +94,10 @@ type StopsData = FeatureCollection<Point, StopFeature["properties"]>;
 
 const EMPTY_ROUTES: RoutesData = { type: "FeatureCollection", features: [] };
 const EMPTY_STOPS: StopsData = { type: "FeatureCollection", features: [] };
+type WalkData = FeatureCollection<LineString, Record<string, never>>;
+const EMPTY_WALK: WalkData = { type: "FeatureCollection", features: [] };
+const NO_HIGHLIGHTS: MapHighlight[] = [];
+const NO_WALK_LINES: Array<Array<[number, number]>> = [];
 
 // Grosimea liniilor în funcție de zoom (aceleași puncte pentru stil și pentru decalaje).
 const LINE_WIDTH_STOPS: Array<[number, number]> = [
@@ -140,8 +153,12 @@ function installLayers(
   map: MapLibreMap,
   routes: RoutesData,
   stops: StopsData,
+  walk: WalkData,
   dark: boolean,
 ) {
+  if (!map.getSource(WALK_SOURCE)) {
+    map.addSource(WALK_SOURCE, { type: "geojson", data: walk });
+  }
   if (!map.getSource(ROUTES_SOURCE)) {
     map.addSource(ROUTES_SOURCE, { type: "geojson", data: routes });
   }
@@ -202,6 +219,19 @@ function installLayers(
       },
     });
   }
+  if (!map.getLayer(WALK_LAYER)) {
+    map.addLayer({
+      id: WALK_LAYER,
+      type: "line",
+      source: WALK_SOURCE,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": dark ? "#e2e8f0" : "#334155",
+        "line-width": 3,
+        "line-dasharray": [1.5, 2],
+      },
+    });
+  }
   if (!map.getLayer(STOPS_HIT_LAYER)) {
     map.addLayer({
       id: STOPS_HIT_LAYER,
@@ -248,6 +278,33 @@ function toCoordinates(
   });
 }
 
+function createHighlightElement(item: MapHighlight) {
+  const element = document.createElement("div");
+  element.title = item.label;
+  element.setAttribute("role", "img");
+  element.setAttribute("aria-label", item.label);
+  const isEnd = item.kind === "origin" || item.kind === "destination";
+  const size = isEnd ? 28 : 14;
+  const color =
+    item.kind === "origin" ? "#16a34a" : item.kind === "destination" ? "#dc2626" : item.kind === "board" ? "#2563eb" : "#7c3aed";
+  element.style.cssText = [
+    `width:${size}px`,
+    `height:${size}px`,
+    "border-radius:9999px",
+    "border:3px solid #ffffff",
+    "box-shadow:0 1px 4px rgba(0,0,0,.55)",
+    "display:grid",
+    "place-items:center",
+    "font:700 13px/1 system-ui,sans-serif",
+    "color:#ffffff",
+    `background:${color}`,
+    `z-index:${isEnd ? 3 : 2}`,
+  ].join(";");
+  if (item.kind === "origin") element.textContent = "A";
+  if (item.kind === "destination") element.textContent = "B";
+  return element;
+}
+
 function createEndpointElement(
   shortName: string,
   color: string,
@@ -281,6 +338,9 @@ export function NetworkMapCanvas({
   showEndpoints,
   fitMaxZoom,
   onToggleRoute,
+  highlights = NO_HIGHLIGHTS,
+  walkLines = NO_WALK_LINES,
+  fitOnlyHighlights = false,
   ariaLabel,
   className,
 }: NetworkMapCanvasProps) {
@@ -288,6 +348,7 @@ export function NetworkMapCanvas({
   const maplibreRef = useRef<MapLibreModule | null>(null);
   const routesDataRef = useRef<RoutesData>(EMPTY_ROUTES);
   const stopsDataRef = useRef<StopsData>(EMPTY_STOPS);
+  const walkDataRef = useRef<WalkData>(EMPTY_WALK);
   const onToggleRef = useRef(onToggleRoute);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -383,6 +444,7 @@ export function NetworkMapCanvas({
             instance,
             routesDataRef.current,
             stopsDataRef.current,
+            walkDataRef.current,
             dark,
           );
         });
@@ -459,8 +521,27 @@ export function NetworkMapCanvas({
     map.getSource<GeoJSONSource>(STOPS_SOURCE)?.setData(data);
   }, [map, stops]);
 
-  // Potrivește harta pe traseele vizibile.
-  const fitPoints = useMemo(() => paths.flatMap((path) => path.points), [paths]);
+  // Porțiunile pe jos ale călătoriei.
+  useEffect(() => {
+    if (!map) return;
+    const data: WalkData = {
+      type: "FeatureCollection",
+      features: walkLines.map((points) => ({
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates: points.map(([lat, lon]) => [lon, lat]) },
+      })),
+    };
+    walkDataRef.current = data;
+    map.getSource<GeoJSONSource>(WALK_SOURCE)?.setData(data);
+  }, [map, walkLines]);
+
+  // Potrivește harta pe marcaje (dacă există) sau pe traseele vizibile.
+  const fitPoints = useMemo(() => {
+    const highlightPoints = highlights.map((item): [number, number] => [item.lat, item.lon]);
+    if (fitOnlyHighlights && highlightPoints.length > 0) return highlightPoints;
+    return [...paths.flatMap((path) => path.points), ...highlightPoints];
+  }, [paths, highlights, fitOnlyHighlights]);
   useEffect(() => {
     if (!map || fitPoints.length === 0) return;
     let west = Infinity;
@@ -479,9 +560,25 @@ export function NetworkMapCanvas({
         [west, south],
         [east, north],
       ],
-      { padding: 40, maxZoom: fitMaxZoom, animate: false },
+      {
+        padding: 56,
+        maxZoom: fitOnlyHighlights ? Math.min(fitMaxZoom, 16) : fitMaxZoom,
+        animate: false,
+      },
     );
-  }, [map, fitPoints, fitMaxZoom]);
+  }, [map, fitPoints, fitMaxZoom, fitOnlyHighlights]);
+
+  // Marcajele călătoriei: A = plecare, B = destinație, puncte pentru urcări/coborâri.
+  useEffect(() => {
+    const maplibre = maplibreRef.current;
+    if (!map || !maplibre || highlights.length === 0) return;
+    const markers = highlights.map((item) =>
+      new maplibre.Marker({ element: createHighlightElement(item), anchor: "center" })
+        .setLngLat([item.lon, item.lat])
+        .addTo(map),
+    );
+    return () => markers.forEach((marker) => marker.remove());
+  }, [map, highlights]);
 
   // Marcajele cu numărul liniei la capetele traseelor.
   useEffect(() => {

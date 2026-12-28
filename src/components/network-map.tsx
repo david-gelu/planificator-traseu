@@ -17,6 +17,8 @@ import {
 
 export type { MapRoute } from "@/lib/map-data";
 
+import type { MapHighlight } from "@/lib/journey-map";
+
 export type NetworkMapProps = {
   routes: MapRoute[];
   stops: GtfsStop[];
@@ -24,6 +26,9 @@ export type NetworkMapProps = {
   initialSelectedRouteIds?: string[];
   initialSelectedDirectionId?: string;
   showLegend?: boolean;
+  highlights?: MapHighlight[];
+  walkLines?: Array<Array<[number, number]>>;
+  fitOnlyHighlights?: boolean;
 };
 
 type VisiblePattern = {
@@ -87,6 +92,9 @@ export function NetworkMap({
   initialSelectedRouteIds,
   initialSelectedDirectionId,
   showLegend = true,
+  highlights,
+  walkLines,
+  fitOnlyHighlights,
 }: NetworkMapProps) {
   const requestedRouteIds =
     initialSelectedRouteIds ??
@@ -371,6 +379,9 @@ export function NetworkMap({
               selectedRouteIds.length > 0 ? MAP_MAX_ZOOM : NETWORK_FIT_MAX_ZOOM
             }
             onToggleRoute={toggleRoute}
+            highlights={highlights}
+            walkLines={walkLines}
+            fitOnlyHighlights={fitOnlyHighlights}
           />
         </div>
 

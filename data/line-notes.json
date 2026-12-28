@@ -22,8 +22,8 @@
       }
     },
     "2": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 2 leagă Rulmentul de Livada Poștei pe 11 stații, în aproximativ 21 de minute. Din centru treci prin Teatrul Dramatic, Castanilor și Onix, iar spre capăt apar Coresi și Nicolae Labiș. În zilele lucrătoare circulă între 05:51 și 23:28, dar mai rar decât liniile mari: la 25–39 de minute, cu 31 de curse pe sens. În weekend sunt 19, deci verifică ora înainte să pleci.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -42,8 +42,8 @@
       }
     },
     "3": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 3 merge între Stadionul Tineretului și Valea Cetății, pe 17 stații și în jur de 24 de minute. Trece prin Fartec, Academia Henri Coandă și Plevnei, apoi prin Școala Generală 25 și Fragilor, spre capăt. Circulă doar în zilele lucrătoare, de la 06:00 până la 23:27, aproximativ o dată pe oră (18 curse pe sens). Sâmbăta și duminica nu circulă, conform feedului.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -122,8 +122,8 @@
       }
     },
     "7": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 7 unește Roman cu Rulmentul pe 16 stații, în circa 26 de minute. Din Roman treci prin Poienelor, Metrom și Vulturului, iar spre Rulmentul apar Coresi și Nicolae Labiș. E o linie frecventă: la 15–17 minute, de la 05:35 până la 23:46, cu 65 de curse pe sens în zilele lucrătoare. În weekend sunt 40 de curse pe sens, adică cam jumătate din programul de peste săptămână.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -162,8 +162,8 @@
       }
     },
     "9": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 9 leagă Stadionul Municipal de Rulmentul pe 16 stații, în aproximativ 24 de minute. Pe traseu apar Complex Bartolomeu, Ecaterina Teodoroiu și Huniade, apoi Liviu Rebreanu și Nicolae Labiș. În zilele lucrătoare circulă între 06:00 și 23:20, la 15–19 minute, cu 46 de curse pe sens. Sâmbăta și duminica sunt 30 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -182,8 +182,8 @@
       }
     },
     "10": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 10 leagă Triaj de Valea Cetății, pe 17 stații și în jur de 25 de minute. Din Triaj treci prin RAT Brașov, Autogara 3 și Vlahuță, iar la final prin Școala Generală 25 și Fragilor. Circulă doar în zilele lucrătoare, de la 05:51 până la 23:00, cam o dată pe oră (18 curse pe sens). În weekend nu are curse în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -202,8 +202,8 @@
       }
     },
     "14": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 14 e un traseu scurt între Fabrica de Var și Livada Poștei: 12 stații în circa 12 minute. Pe drum apar Atelier, Ignis și Facultativă, apoi Bisericii Române și Astra, înainte de centru. În zilele lucrătoare circulă între 05:40 și 23:10, dimineața la aproximativ 18 minute, apoi la 35 de minute în timpul zilei și seara. Sâmbăta și duminica sunt 27 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -222,8 +222,8 @@
       }
     },
     "15": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 15 leagă Triaj de Avantgarden pe 18 stații, în aproximativ 27 de minute. Din Triaj treci prin RAT Brașov și Coresi 1, iar spre capătul dinspre Avantgarden apar Vectra, Lanurilor și Egretei. În zilele lucrătoare circulă între 05:25 și 23:20, la 20–22 de minute (44 de curse pe sens). În weekend sunt 15 curse pe sens, mult mai puține.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -242,8 +242,8 @@
       }
     },
     "16": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 16 merge între Stadionul Municipal și Livada Poștei, pe 14 stații și în circa 22 de minute. Spre Stadionul Municipal apar Depozite ILF, Brintex și Cărămidăriei, iar spre centru treci prin Sanitas și Primărie. Intervalul e de aproximativ 19 minute pe tot parcursul zilei, de la 05:07 până la 22:43, cu 55 de curse pe sens. În weekend sunt 34.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -282,8 +282,8 @@
       }
     },
     "18": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 18 leagă Bariera Bartolomeu de zona Fundăturii / I.A.R., pe 18 stații, în aproximativ 22 de minute. Trece prin Gheorghe Doja, Conforest, Nicovalei și Ghimbășel. În zilele lucrătoare circulă între 05:30 și 23:30, la aproximativ 30 de minute (29 de curse pe sens). În weekend sunt 16 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -322,8 +322,8 @@
       }
     },
     "21": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 21 leagă Triaj de Noua pe 18 stații, în circa 28 de minute. Din Noua treci prin Rozmarinului, Ștrand Noua și Poiana Dârste, iar spre Triaj apar Autogara 3 și RAT Brașov. Circulă între 05:30 și 23:46 în zilele lucrătoare, la 23–25 de minute (39 de curse pe sens). În weekend sunt 22 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -362,8 +362,8 @@
       }
     },
     "23": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 23 merge între Saturn și Stadionul Municipal, pe 19 stații, în aproximativ 28 de minute. Dinspre Saturn treci prin Cometei și Neptun, iar spre Stadionul Municipal apar Cărămidăriei, Brintex și Depozite ILF. În zilele lucrătoare circulă între 05:00 și 22:30, la 19–25 de minute (49 de curse pe sens). În weekend sunt 28 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -382,8 +382,8 @@
       }
     },
     "24": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 24 pornește din Livada Poștei spre Stupinii Noi, și are un traseu lung: 30 de stații și în jur de 38 de minute. Trece prin Astra și Bisericii Române, apoi prin stațiile Baciului (Facultativă Baciului, Strada Baciului). Circulă rar: între 05:45 și 21:00, la 53–87 de minute, cu 15 curse pe sens în zilele lucrătoare și 7 în weekend. Planifică-te după ora exactă a plecării.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -402,8 +402,8 @@
       }
     },
     "25": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 25 unește Avantgarden cu Roman pe 20 de stații, în aproximativ 33 de minute. Dinspre Roman apar Carrefour, Cometei și Neptun, iar spre capătul Avantgarden treci prin Graurului și Pelicanului. În zilele lucrătoare circulă între 06:02 și 23:05, la 24–30 de minute (27 de curse pe sens). În weekend sunt 13 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -422,8 +422,8 @@
       }
     },
     "28": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 28 leagă Livada Poștei de zona Fundăturii / I.A.R., pe 21 de stații, în aproximativ 29 de minute. Din centru treci prin Astra și Bisericii Române, apoi prin Pod Bârsa și Albinelor. E o linie frecventă dimineața: la 11 minute, apoi la 14 minute în timpul zilei și 19 seara. Circulă între 05:29 și 23:32 (63 de curse pe sens), iar în weekend sunt 28.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -442,8 +442,8 @@
       }
     },
     "29": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 29 leagă Terminal Gară de Bartolomeu Nord, pe 12 stații, în aproximativ 19 minute. Din gară treci prin Făget și Biserica Tractorul, apoi prin Zlatna, Poșta și Cămine IAR. Curse rare: la 50–54 de minute în zilele lucrătoare (21 de curse pe sens, între 05:20 și 22:15), la fel de multe, 19, sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -462,8 +462,8 @@
       }
     },
     "31": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 31 e o legătură rapidă între centru și Valea Cetății: 13 stații în circa 16 minute. Din Livada Poștei treci prin Teatrul Dramatic, Patria și Hidro A, apoi prin Școala Generală 25 și Fragilor. Printre liniile cu cel mai des program: un autobuz la 11–12 minute, de la 05:30 până la 23:30, cu 78 de curse pe sens. În weekend sunt 39.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -482,8 +482,8 @@
       }
     },
     "32": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 32 leagă Valea Cetății de 13 Decembrie, pe 18 stații, în aproximativ 28 de minute. Pe traseu apar Colegiul Nicolae Titulescu, Biserica Tractorul și Făget, apoi Școala Generală 25 și Fragilor. Circulă între 05:22 și 23:27 în zilele lucrătoare, la 13–19 minute (64 de curse pe sens). În weekend sunt 45 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -502,8 +502,8 @@
       }
     },
     "33": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 33 merge între Roman și Valea Cetății, pe doar 10 stații și în aproximativ 10 minute. Trece prin Poienelor, Metrom și Vulturului, apoi prin Școala Generală 25 și Fragilor. Circulă doar în zilele lucrătoare, între 05:30 și 23:15, la aproximativ 30 de minute (34 de curse pe sens). În weekend nu are curse în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -542,8 +542,8 @@
       }
     },
     "35": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 35 leagă Terminal Gară de Noua, pe 18 stații, în aproximativ 30 de minute. Din gară treci prin Dacia, Infostar și Liceul Meșotă, iar spre capăt prin Școala Generală 9 și Brazilor. Circulă între 05:25 și 23:00, la 20–25 de minute (45 de curse pe sens). În weekend sunt 29 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -582,8 +582,8 @@
       }
     },
     "37": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 37 e un traseu scurt între Hidro A și Craiter: 8 stații în aproximativ 12 minute. Trece prin Infostar, Rapid, Căprioara și Vlahuță, apoi prin Ceferiștilor. Autobuzul vine la aproximativ 40 de minute, de la 05:45 până la 23:05, cu 27 de curse pe sens în zilele lucrătoare și 24 în weekend. Programul e aproape la fel de rar toată ziua.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -602,8 +602,8 @@
       }
     },
     "40": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 40 pornește din Terminal Gară și merge spre zona Lujerului/Gazon, pe 22 de stații, în aproximativ 29 de minute. Trece prin Iancu Jianu, Plevnei și Hotel Trifan, iar spre capăt prin Capra Neagră, Bârsei și Gazon. În zilele lucrătoare circulă între 05:30 și 22:49, la 27–36 de minute (33 de curse pe sens). În weekend sunt 14.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -622,8 +622,8 @@
       }
     },
     "41": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 41 leagă zona Lujerului de Livada Poștei, pe 25 de stații, în circa 32 de minute. Din Gazon și Bârsei treci prin Capra Neagră și Lujerului, apoi prin Iuliu Maniu și Primărie, înainte de centru. Autobuzul vine la aproximativ 36 de minute, între 05:42 și 23:12, cu 28 de curse pe sens în zilele lucrătoare și 14 în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -642,8 +642,8 @@
       }
     },
     "42": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 42 are în feed o singură cursă pe zi, în zilele lucrătoare: pleacă la 15:05 din Zona Industrială Griviței spre Terminal Gară, în aproximativ 14 minute, pe 9 stații. Trece prin Iveco, Mol, Metabras, Hotel Trifan, Plevnei, Iancu Jianu și Făget. Nu circulă sâmbăta și duminica. E o linie de care trebuie să știi ora exactă.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -682,8 +682,8 @@
       }
     },
     "52": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 52 leagă Tocile de Roman / Panselelor pe 15 stații, în circa 29 de minute. Dinspre Tocile treci prin Piața Unirii și Brâncoveanu, apoi prin Neptun, Cometei și Carrefour. În zilele lucrătoare circulă între 05:51 și 23:01, la 30–35 de minute (30 de curse pe sens). În weekend sunt 17 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -702,8 +702,8 @@
       }
     },
     "53": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 53 merge între Turnului și Panselelor, pe 16 stații, în aproximativ 28 de minute. Pe traseu apar Facultate Construcții, Universitate Spiru Haret, Biserica Tractorul, Făget, apoi Metrom și Parc Industrial Metrom. Circulă între 06:56 și 17:01 în zilele lucrătoare (17 curse pe sens), la 30–50 de minute, sâmbăta are 7 curse, iar duminica nu circulă.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -722,8 +722,8 @@
       }
     },
     "54": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 54 leagă Hidro A de Triaj, pe 14 stații, în aproximativ 20 de minute. Din Hidro A treci prin Toamnei, Infostar și Rapid, apoi prin Liziera Brașov și Filiași. În zilele lucrătoare circulă între 06:28 și 23:26, la 30 de minute dimineața și în timpul zilei și la 45 seara (26 de curse pe sens). În weekend sunt 15.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -742,8 +742,8 @@
       }
     },
     "56": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 56 leagă Cimitir Micșunica de Roman, pe 17 stații, în circa 19 minute. Pe traseu apar Colegiul Tehnic Remus Răduleț, Poligrafie, Romradiatoare, Cometei și Saturn. Curse rare: la aproximativ 50 de minute, între 07:10 și 17:40 în zilele lucrătoare (9 curse pe sens). Sâmbăta și duminica sunt 8 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -762,8 +762,8 @@
       }
     },
     "110": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 110 leagă Brașovul de Cristian: din Stadionul Municipal trece prin Cărămidăriei, Brintex și Depozite ILF, apoi prin Oituz, Eroilor și Centru Cristian, până la Tineretului. Sunt 9 stații, în aproximativ 23 de minute. Circulă doar în zilele lucrătoare, între 06:55 și 16:00, cu 6 curse pe sens. Nu circulă sâmbăta și duminica, conform feedului.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -782,8 +782,8 @@
       }
     },
     "120": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 120 leagă Stadionul Municipal de Vulcan, prin Cristian: 13 stații, în aproximativ 37 de minute. Trece prin Cărămidăriei și Brintex, iar spre capăt prin Bisericuța de Lemn, Cântar Vulcanului, Mircea Eliade și Primăria Vulcan. Curse rare: la 72–75 de minute, între 05:33 și 21:22 (12 curse pe sens în zilele lucrătoare, 4 în weekend).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -802,8 +802,8 @@
       }
     },
     "130": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 130 leagă Stadionul Municipal de Râșnov, prin Cristian: 17 stații, în aproximativ 34 de minute. Din Brașov trece prin Cărămidăriei și Brintex, iar în Râșnov prin stații ca Primăria Veche, Biserica și Caragiale, până la Cap Linie Râșnov. Autobuzul vine la aproximativ 80 de minute, de la 05:25 până la 23:00 (14 curse pe sens; 8 în weekend).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -822,8 +822,8 @@
       }
     },
     "131": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 131 leagă Stadionul Municipal de Romacril, în Râșnov: 18 stații, în aproximativ 35 de minute. Trece prin Cărămidăriei și Brintex, apoi prin Vasile Alecsandri, Alexandru Sahia și Halta Romacril. Este o linie rară: la 120 de minute, între 06:50 și 18:50 în zilele lucrătoare, cu 7 curse pe sens și doar 3 sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -842,8 +842,8 @@
       }
     },
     "140": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 140 leagă Stadionul Municipal de Zărnești, pe 26 de stații, în aproximativ 55 de minute. Din Brașov trece prin Cărămidăriei și Brintex, iar în Zărnești prin Celulozei, 13 Decembrie și Catedrala, până la CEC Zărnești. În zilele lucrătoare circulă între 05:30 și 22:30, la 60–68 de minute (17 curse pe sens). Sâmbăta și duminica sunt doar 3.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -862,8 +862,8 @@
       }
     },
     "210": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 210 leagă Stadionul Municipal de Ghimbav, pe doar 7 stații, în aproximativ 14 minute. Trece prin Cărămidăriei, Hornbach și Tess, apoi prin Gențianei și Crizantemei, până la Ghimbav Cap Linie. Circulă la 30 de minute, între 05:30 și 23:00 în zilele lucrătoare (27 de curse pe sens), iar în weekend sunt 17.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -882,8 +882,8 @@
       }
     },
     "220": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 220 leagă Stadionul Municipal de Codlea, pe 9 stații, în aproximativ 24 de minute. Din Brașov trece prin Cărămidăriei, Hornbach și Făgărașului, apoi prin Colorom și Primărie, până la Codlea Nord. Un autobuz vine la aproximativ 23–26 de minute, între 05:30 și 23:25 în zilele lucrătoare (38 de curse pe sens). În weekend sunt 16.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -902,8 +902,8 @@
       }
     },
     "310": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 310 leagă Terminal Gară de Satu Nou, prin Hălchiu: 19 stații, în aproximativ 36 de minute. Din gară trece prin Făget și Iancu Jianu, iar spre capăt prin Brândușelor Hălchiu, Poligonului și Satu Nou centru. Curse rare: la 48 de minute dimineața, 150 în timpul zilei și 88 seara, între 05:35 și 20:40 (11 curse pe sens; 7 în weekend).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -922,8 +922,8 @@
       }
     },
     "320": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 320 leagă Terminal Gară de Feldioara, pe 17 stații, în aproximativ 42 de minute. Din gară trece prin Făget și Iancu Jianu, apoi prin Centru, Troiță, Reconstrucția și Rotbav. În zilele lucrătoare circulă între 05:00 și 23:00, la 45–60 de minute (18 curse pe sens). Sâmbăta sunt 7 curse, iar duminica 6.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -942,8 +942,8 @@
       }
     },
     "410": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 410 e legătura scurtă între Rulmentul și Sânpetru (Subcetate): doar 4 stații, în circa 6 minute (Rulmentul, Aleea Păcii, Subcetate 2, Subcetate). În zilele lucrătoare circulă între 05:30 și 23:30 (20 de curse pe sens), la 35 de minute dimineața și 60 în rest. Sâmbăta sunt 10 curse, duminica 7.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -962,8 +962,8 @@
       }
     },
     "411": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 411 leagă Rulmentul de Sânpetru Residence, pe 7 stații, în aproximativ 9 minute. Din Rulmentul treci prin Sfântul Andrei și Triajului, apoi prin Calea Hărmanului 1 și 2 și Galaxiei 1, până la Residence. Circulă între 06:05 și 23:00 în zilele lucrătoare (30 de curse pe sens), la 25–40 de minute. Sâmbăta sunt 10 curse, duminica 7.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -982,8 +982,8 @@
       }
     },
     "412": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 412 leagă Rulmentul de Sânpetru (Spital), pe 11 stații, în aproximativ 18 minute. Din Rulmentul treci prin Sfântul Andrei și Triajului, apoi prin Morii Sânpetru, Lacurilor și Aerodrom, până la Spital. Curse rare: 8 pe sens în zilele lucrătoare, între 06:29 și 19:20, la 66–165 de minute, și 5 în weekend. Verifică ora exactă.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1002,8 +1002,8 @@
       }
     },
     "420": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 420 leagă Rulmentul de Bod, prin Sânpetru: 20 de stații, în aproximativ 30 de minute. Din Rulmentul trece prin Sfântul Andrei și Triajului, iar spre capăt prin Mihai Eminescu, Lalelelor, Stația Radio și Bod Colonie. Circulă între 05:00 și 23:30 în zilele lucrătoare (21 de curse pe sens), la 40–80 de minute. Sâmbăta și duminica sunt 10 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1022,8 +1022,8 @@
       }
     },
     "510": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 510 leagă Terminal Gară de Hărman, pe 10 stații, în aproximativ 26 de minute. Din gară treci prin Sala Sporturilor și Autogara 3, apoi prin Centru Hărman și Troița Avram Iancu, până la Tineretului (Hărman). Are doar 4 curse pe sens în zilele lucrătoare, între 05:20 și 22:50, și una singură sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1042,8 +1042,8 @@
       }
     },
     "511": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 511 leagă Terminal Gară de Podu Oltului, prin Hărman: 18 stații, în aproximativ 43 de minute. Din gară trece prin Sala Sporturilor și Autogara 3, iar spre capăt prin Oltului, Centru Podu Oltului și La Troița. În zilele lucrătoare circulă între 05:40 și 21:40 (16 curse pe sens), la 45–90 de minute. În weekend sunt 7 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1062,8 +1062,8 @@
       }
     },
     "520": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 520 leagă Terminal Gară de Lunca Câlnicului, prin Prejmer: 20 de stații, în aproximativ 43 de minute. Din gară trece prin Sala Sporturilor și Autogara 3, apoi spre Școala Gimnazială Lunca Câlnicului. Circulă între 05:50 și 22:45 în zilele lucrătoare, la 35–49 de minute (22 de curse pe sens). În weekend sunt 8 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1082,8 +1082,8 @@
       }
     },
     "540": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 540 leagă Terminal Gară de Vama Buzăului, pe 29 de stații și în aproximativ 72 de minute: cel mai lung drum din rețea, după linia specială XMAS. Din gară trece prin Sala Sporturilor și Autogara 3, iar în Vama Buzăului prin La Vlad și Pensiunea Alina. Are doar 4 curse pe sens în zilele lucrătoare, între 05:00 și 18:40, și 2 în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1102,8 +1102,8 @@
       }
     },
     "541": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 541 e o legătură locală între Buzăielul de Sus și Vama de Sus, pe 16 stații, în aproximativ 23 de minute. Trece prin Filip, Pod Budileni, Furnicar și La Vlad, apoi prin Pensiunea Alina. Circulă doar în zilele lucrătoare, cu 3 curse pe sens, între 09:30 și 18:15. Sâmbăta și duminica nu are curse în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1122,8 +1122,8 @@
       }
     },
     "610": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 610 leagă Roman de Purcăreni, prin Zizin: 19 stații, în aproximativ 36 de minute. Din Roman treci prin Saturn și Cometei, iar spre capăt prin Verii, Pod Zizin și Școala Purcăreni. Circulă doar în zilele lucrătoare, între 05:00 și 18:45, la 40–50 de minute (13 curse pe sens). În weekend nu are curse în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1142,8 +1142,8 @@
       }
     },
     "611": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 611 leagă Gemenii de Tărlungeni, prin Cărpiniș: 14 stații, în aproximativ 27 de minute. Din Gemenii treci prin Poligrafie și Romradiatoare, apoi prin Școala Tărlungeni, Biserica Evanghelică și Transformator. Circulă doar în zilele lucrătoare, între 05:25 și 17:50, la 60–70 de minute (7 curse pe sens). În weekend nu are curse în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1162,8 +1162,8 @@
       }
     },
     "612": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 612 leagă Roman de Purcăreni, prin Tărlungeni și Zizin: 19 stații, în aproximativ 36 de minute. Are un program neobișnuit: în zilele lucrătoare circulă între 09:55 și 00:21 (9 curse pe sens, la aproximativ 60 de minute), iar ultima cursă este după miezul nopții. Sâmbăta și duminica sunt 11 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1202,8 +1202,8 @@
       }
     },
     "711": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 711 leagă Roman de Gârcini, prin Săcele: 15 stații, în aproximativ 31 de minute. Din Roman treci prin Carrefour, Selgros, Median și Electroprecizia, apoi prin Garaje Săcele, până la Gârcini. Circulă doar în zilele lucrătoare, între 05:35 și 15:40, la 75–85 de minute (6 curse pe sens). În weekend nu are curse în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1222,8 +1222,8 @@
       }
     },
     "810": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 810 leagă Roman de Predeal, pe 20 de stații, în aproximativ 49 de minute. Din Roman treci prin Carrefour și Selgros, iar spre Predeal prin Postul de Control, OMV și Ursoaia Mare. Are în feed doar 2 curse pe sens, în zilele lucrătoare: dimineața la 07:50 și după-amiaza la 14:05. Nu circulă în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1242,8 +1242,8 @@
       }
     },
     "17B": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 17B pornește din Terminal Gară spre Timișul de Jos, pe 18 stații, în aproximativ 38 de minute. Printre stațiile de pe drum sunt Căprioara, Vlahuță, Brândușelor, Varna Mare și Halta Timișul de Jos, iar capătul e la Benzinăria Petrom. Curse rare: la 45–50 de minute în zilele lucrătoare (23 de curse pe sens, între 05:30 și 22:37) și doar 9 sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1262,8 +1262,8 @@
       }
     },
     "23B": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 23B leagă Triaj de Stadionul Municipal, pe 15 stații, în circa 25 de minute. Pe traseu apar Complex Bartolomeu, Stadionul Tineretului, Fartec, apoi Autogara 3 și RAT Brașov, spre Triaj. Circulă între 05:25 și 23:40 în zilele lucrătoare, la 20–22 de minute (46 de curse pe sens). În weekend sunt 32 de curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1282,8 +1282,8 @@
       }
     },
     "2B": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 2B e varianta liniei 2 care trece prin Tractorul Nou: leagă Rulmentul de Livada Poștei pe 16 stații, în circa 24 de minute. Pe traseu apar, între altele, Teatrul Dramatic, Castanilor, Onix, Liviu Rebreanu și Nicolae Labiș. În zilele lucrătoare circulă de la 06:06 până la 23:45, la 19–25 de minute, iar în weekend sunt 17 curse pe sens.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1302,8 +1302,8 @@
       }
     },
     "34B": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 34B leagă zona Izvor de Livada Poștei, pe 17 stații, în circa 32 de minute. Dinspre Izvor trece prin mai multe stații Hărmanului (Hărmanului, Hărmanului 1 și 2), iar spre centru prin Sanitas și Primărie. Dimineața vine la 20 de minute, apoi la 40–43 în rest, între 05:40 și 23:00 (22 de curse pe sens). În weekend sunt 14.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1322,8 +1322,8 @@
       }
     },
     "5M": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia 5M leagă Stadionul Municipal de Măgurele, pe 7 stații, în aproximativ 16 minute. Din Stadionul Municipal treci prin Cărămidăriei, Brintex și Depozite ILF, apoi prin Mănăstirii și Cucului, până la Măgurele. Are puține curse: 6 pe sens în zilele lucrătoare, între 07:05 și 20:00, 3 sâmbăta și 5 duminica. Ora exactă contează aici mai mult decât la liniile urbane.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1342,8 +1342,8 @@
       }
     },
     "A1": {
-      "text": "",
-      "reviewed": false,
+      "text": "Linia A1 leagă Terminal Gară de Aeroportul Brașov, prin Livada Poștei și Hidro A: 17 stații, în aproximativ 34 de minute. Pe drum apar stațiile Fundăturii și Case, înainte de aeroport. Circulă aproximativ o dată pe oră, între 07:00 și 23:00, cu 16 curse pe sens, la fel de multe în zilele lucrătoare și în weekend. Ca la orice cursă către aeroport, verifică orele zborului împreună cu ora autobuzului.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1362,8 +1362,8 @@
       }
     },
     "TE1": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE1 are în feed o singură cursă pe zi, doar în zilele lucrătoare: pleacă la 07:05 din Noua spre Șirul Beethoven, pe 14 stații, în aproximativ 40 de minute. Trece prin Ștrand Noua, Aurora și Roman, apoi prin Primărie și Livada Poștei. Programul ei apare în feed separat de liniile obișnuite (marcat TE). Dacă vrei s-o folosești, e important să fii în stație înainte de ora de plecare.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1382,8 +1382,8 @@
       }
     },
     "TE10": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE10 pleacă din Stadionul Municipal la 07:25, în zilele lucrătoare, spre Șirul Beethoven: 8 stații și circa 20 de minute. Trece prin Biserica Bartolomeu, Carierei, Memorandului, Bisericii Române și Astra, apoi prin Livada Poștei. Are o singură plecare pe zi și nu circulă sâmbăta și duminica. Programul ei e marcat separat (TE) în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1402,8 +1402,8 @@
       }
     },
     "TE11": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE11 pleacă la 07:15, în zilele lucrătoare, din zona Bartolomeu Nord (Avantgarden), spre Șirul Beethoven. Sunt 9 stații și aproximativ 30 de minute: Pelicanului, Avantgarden, Biserica Bartolomeu, Carierei, Memorandului, Bisericii Române, Astra și Livada Poștei. Nu are decât o cursă pe zi și nu circulă în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1422,8 +1422,8 @@
       }
     },
     "TE12": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE12 are o singură cursă, la 07:10, în zilele lucrătoare, din Bartolomeu Nord spre Șirul Beethoven. Sunt 11 stații, în circa 35 de minute: după Cămine IAR, Poșta și Molnar Janos, ajunge la Astra și Livada Poștei. Nu circulă sâmbăta și duminica. Feedul o marchează separat de liniile obișnuite (TE).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1442,8 +1442,8 @@
       }
     },
     "TE13": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE13 e cea mai lungă dintre cursele TE: 28 de stații și circa 53 de minute, cu o singură plecare pe zi, la 06:52, în zilele lucrătoare. Pornește din zona Stupini, trece prin Gazon, Bârsei, Capra Neagră și Lujerului, apoi prin Primărie și Livada Poștei, până la Șirul Beethoven. Nu circulă în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1462,8 +1462,8 @@
       }
     },
     "TE14": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE14 leagă Săcele de Livada Poștei, pe 20 de stații, în aproximativ 45 de minute. Are o singură plecare pe zi, la 06:30, în zilele lucrătoare. Traseul pornește din Garaje Săcele, trece prin Electroprecizia, Median și Doina, apoi prin Sanitas și Primărie. Nu circulă sâmbăta și duminica, conform feedului.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1482,8 +1482,8 @@
       }
     },
     "TE15": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE15 e singura cursă TE care circulă la mijlocul zilei: pleacă la 11:30, în zilele lucrătoare, din Avantgarden spre Stupini Centru. Sunt 10 stații și aproximativ 17 minute: Egretei, Lanurilor, Vectra, apoi Cimitirul Central și Coștila. Nu are altă plecare în ziua respectivă și nu circulă în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1502,8 +1502,8 @@
       }
     },
     "TE16": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE16 are doar 6 stații, în aproximativ 14 minute, de la Livada Poștei spre Plevnei. Trece prin Teatrul Dramatic, Castanilor, Onix și Universitate. Are o singură plecare pe zi, la 07:30, în zilele lucrătoare, și nu circulă sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1522,8 +1522,8 @@
       }
     },
     "TE17T": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE17T pleacă la 08:00, în zilele lucrătoare, din Livada Poștei spre Conforest: 7 stații, în circa 12 minute. Trece prin Astra, Bisericii Române, Memorandului, Carierei și Gheorghe Doja. Are o singură cursă pe zi și nu circulă în weekend. E o plecare la care contează să fii în stație la oră fixă.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1542,8 +1542,8 @@
       }
     },
     "TE18": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE18 pleacă din Șirul Beethoven, nu ajunge acolo ca majoritatea liniilor TE: la 07:35, în zilele lucrătoare, spre Morii. Sunt 11 stații și circa 35 de minute: Brâncoveanu, Piața Unirii și Tocile, apoi Memorandului și Carierei. Are o singură plecare pe zi și nu circulă sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1562,8 +1562,8 @@
       }
     },
     "TE2": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE2 face o singură cursă în zilele lucrătoare, la 06:50, din Garaje Săcele spre Șirul Beethoven. Sunt 21 de stații și circa 52 de minute: după Electroprecizia, Median și Doina, traseul intră în oraș și trece prin Primărie și Livada Poștei. Nu circulă sâmbăta și duminica. În feed are program separat de liniile obișnuite (marcat TE).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1582,8 +1582,8 @@
       }
     },
     "TE3": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE3 pleacă o singură dată pe zi, în zilele lucrătoare, la 07:15, din Valea Cetății spre Șirul Beethoven. Sunt 12 stații și aproximativ 34 de minute: după Fragilor și Liceul Hans Mattis Teutsch, traseul ajunge în centru prin Primărie și Livada Poștei. Nu circulă în weekend. Programul ei e marcat separat (TE) în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1602,8 +1602,8 @@
       }
     },
     "TE4": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE4 are o singură cursă pe zi, doar în zilele lucrătoare: la 07:05, din Noua spre Șirul Beethoven, pe 11 stații, în aproximativ 45 de minute. Trece prin Ștrand Noua, Aurora și Roman, apoi prin Primărie și Livada Poștei. Pleacă la aceeași oră ca TE1, dar pe un traseu cu mai puține stații. Nu circulă sâmbăta și duminica.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1622,8 +1622,8 @@
       }
     },
     "TE5": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE5 e o cursă scurtă: pleacă din Triaj la 07:20, în zilele lucrătoare, spre Șirul Beethoven, pe doar 8 stații, în aproximativ 26 de minute. Trece prin Autogara 3, Vlahuță, Liceul Meșotă, Sanitas, Primărie și Livada Poștei. Are o singură plecare pe zi și nu circulă în weekend. Programul ei apare în feed ca TE, separat de liniile obișnuite.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1642,8 +1642,8 @@
       }
     },
     "TE6": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE6 pleacă din Triaj la 07:15, în zilele lucrătoare, spre Șirul Beethoven: 9 stații și circa 32 de minute. Trece prin Autogara 3, Sala Sporturilor, Dacia și Liceul Meșotă, apoi prin Sanitas, Primărie și Livada Poștei. Nu are decât o plecare pe zi și nu circulă sâmbăta și duminica. Feedul o marchează separat (TE).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1662,8 +1662,8 @@
       }
     },
     "TE7": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE7 are o singură plecare pe zi, în zilele lucrătoare, la 07:15, din Rulmentul spre Șirul Beethoven. Trece prin Nicolae Labiș, Ioan Ursu și Coresi, apoi prin Primărie și Livada Poștei, în total 12 stații și aproximativ 30 de minute. Nu circulă în weekend. Programul ei e marcat separat (TE) în feed.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1682,8 +1682,8 @@
       }
     },
     "TE7S": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE7S e o cursă specială între Rulmentul și Sânpetru, într-un traseu care se întoarce la Rulmentul: 21 de stații, în aproximativ 34 de minute. Trece prin Sfântul Andrei și Triajului, înainte de zona Sânpetru. Are o singură plecare, la 06:11, în zilele lucrătoare, și nu circulă în weekend. Programul ei e marcat separat (TE) în feed, deci verifică ora exactă înainte să te bazezi pe ea.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1702,8 +1702,8 @@
       }
     },
     "TE8": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE8 pleacă din Rulmentul la 07:00, în zilele lucrătoare, spre Șirul Beethoven, pe 14 stații, în aproximativ 44 de minute. Traseul trece prin Nicolae Labiș, Liviu Rebreanu și Facultativă 1, apoi prin Primărie și Livada Poștei. Are o singură cursă pe zi și nu circulă sâmbăta și duminica. Feedul o marchează separat (TE).",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1722,8 +1722,8 @@
       }
     },
     "TE9": {
-      "text": "",
-      "reviewed": false,
+      "text": "TE9 are o singură cursă, la 07:08, în zilele lucrătoare, din Rulmentul spre Șirul Beethoven, pe 15 stații și în aproximativ 41 de minute. Trece prin Nicolae Labiș, Liviu Rebreanu și Facultativă 1, apoi prin Primărie și Livada Poștei. Traseul seamănă cu cel al liniei TE8, dar pleacă cu opt minute mai târziu. Nu circulă în weekend.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
@@ -1742,8 +1742,8 @@
       }
     },
     "XMAS": {
-      "text": "",
-      "reviewed": false,
+      "text": "XMAS este „Autobuzul lui Moș Crăciun”, un traseu circular care pornește și se termină la Roman, pe 40 de stații și în aproximativ 238 de minute (aproape patru ore). Între altele trece prin Soarelui, Berzei, Piața Decebal, Ștrand Noua și Noua. În feed apare cu o singură plecare pe zi, la 17:00, toată săptămâna. Fiind o linie specială, verifică perioada și orele pe site-ul RATBV.",
+      "reviewed": true,
       "needsReview": false,
       "reviewReason": null,
       "changedAt": null,
