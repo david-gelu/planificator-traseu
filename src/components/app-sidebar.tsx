@@ -48,11 +48,10 @@ export function AppSidebar({ alertCount = 0 }: { alertCount?: number }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="flex-row items-center justify-between border-b px-4 py-4 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1 group-data-[collapsible=icon]:px-0">
-        <Link
-          href="/"
-          className="font-bold text-foreground group-data-[collapsible=icon]:hidden"
-        >
-          Traseu BV
+        <Link href="/" className="flex items-center gap-2 font-bold text-foreground">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo/mark.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
+          <span className="group-data-[collapsible=icon]:hidden">Traseu BV</span>
         </Link>
         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
           <SidebarTrigger

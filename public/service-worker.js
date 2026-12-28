@@ -31,7 +31,7 @@ self.addEventListener("install", (event) => {
       await cache.put("/data/manifest.json", manifestResponse);
       const dataFiles = Object.values(dataManifest);
       await cache.addAll(dataFiles);
-      await cache.addAll(["/og-image.svg", "/app-icon.svg"]);
+      await cache.addAll(["/logo/mark.svg"]);
       await self.skipWaiting();
     })(),
   );

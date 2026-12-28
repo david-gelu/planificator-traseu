@@ -51,13 +51,13 @@ export const metadata: Metadata = {
       "Planifică călătorii cu RATBV în Brașov și Zona Metropolitană.",
     images: process.env.NEXT_PUBLIC_SITE_URL
       ? [
-          {
-            url: "/og-image.svg",
-            width: 1200,
-            height: 630,
-            alt: "Planificator traseu Brașov",
-          },
-        ]
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "Planificator traseu Brașov",
+        },
+      ]
       : [],
   },
   twitter: {
@@ -65,12 +65,12 @@ export const metadata: Metadata = {
     title: "Planificator traseu Brașov",
     description:
       "Planifică călătorii cu RATBV în Brașov și Zona Metropolitană.",
-    images: process.env.NEXT_PUBLIC_SITE_URL ? ["/og-image.svg"] : [],
+    images: process.env.NEXT_PUBLIC_SITE_URL ? ["/og-image.png"] : [],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#075985",
+  themeColor: "#0c4a6e",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -119,3 +119,5 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+
+

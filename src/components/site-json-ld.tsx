@@ -16,6 +16,7 @@ export function SiteJsonLd() {
       description: "Aplicație informativă independentă pentru transport public.",
       ...(siteUrl ? { url: siteUrl } : {}),
       sameAs: ["https://ratbv.ro/"],
+      logo: `${siteUrl}/icons/icon-512.png`,
     },
   ];
 
