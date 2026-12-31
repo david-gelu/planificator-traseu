@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "2026-12-31-raptor-f48dc6be",
+    "type": "raptor",
+    "detectedAt": "2026-12-31T19:54:01.864Z",
+    "title": "Algoritmul de planificare a fost actualizat",
+    "details": [
+      "Fișierul raptor.js s-a schimbat; variantele de călătorie afișate de planificator pot diferi față de înainte."
+    ],
+    "lines": []
+  }
+]
