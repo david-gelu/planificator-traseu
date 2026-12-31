@@ -101,14 +101,14 @@ function withWalkingAccess(
     legs:
       stop.walkSeconds > 0
         ? [
-            {
-              type: "walk",
-              fromStopId: "__origin__",
-              toStopId: stop.id,
-              departureTime: 0,
-              arrivalTime: stop.walkSeconds,
-            },
-          ]
+          {
+            type: "walk",
+            fromStopId: "__origin__",
+            toStopId: stop.id,
+            departureTime: 0,
+            arrivalTime: stop.walkSeconds,
+          },
+        ]
         : [],
     boardStopId: stop.id,
     accessMeters: stop.distanceMeters,
@@ -358,37 +358,32 @@ function journeyKey(journey: Journey) {
     .join("|");
 }
 
+const minuteOf = (seconds: number) => Math.floor(seconds / 60);
+
 function paretoJourneys(journeys: Iterable<Journey>, limit: number) {
   const sorted = Array.from(journeys).sort(
     (a, b) =>
-      a.arrivalTime - b.arrivalTime ||
+      minuteOf(a.arrivalTime) - minuteOf(b.arrivalTime) ||
       a.transfers - b.transfers ||
-      a.departureTime - b.departureTime,
+      b.departureTime - a.departureTime,
   );
 
   const pareto: Journey[] = [];
   let bestTransfers = Number.POSITIVE_INFINITY;
   for (let index = 0; index < sorted.length;) {
-    const arrivalTime = sorted[index].arrivalTime;
+    const arrivalMinute = minuteOf(sorted[index].arrivalTime);
     let groupEnd = index;
     let groupBestTransfers = Number.POSITIVE_INFINITY;
     while (
       groupEnd < sorted.length &&
-      sorted[groupEnd].arrivalTime === arrivalTime
+      minuteOf(sorted[groupEnd].arrivalTime) === arrivalMinute
     ) {
-      groupBestTransfers = Math.min(
-        groupBestTransfers,
-        sorted[groupEnd].transfers,
-      );
+      groupBestTransfers = Math.min(groupBestTransfers, sorted[groupEnd].transfers);
       groupEnd += 1;
     }
 
     if (groupBestTransfers < bestTransfers) {
-      for (
-        let candidateIndex = index;
-        candidateIndex < groupEnd;
-        candidateIndex += 1
-      ) {
+      for (let candidateIndex = index; candidateIndex < groupEnd; candidateIndex += 1) {
         const candidate = sorted[candidateIndex];
         if (candidate.transfers === groupBestTransfers) pareto.push(candidate);
       }
@@ -399,6 +394,71 @@ function paretoJourneys(journeys: Iterable<Journey>, limit: number) {
   }
 
   return pareto.slice(0, limit);
+}
+
+/** Alternative acceptate: ajung cu cel mult atât mai târziu decât cea mai bună variantă. */
+export const ALTERNATIVE_TOLERANCE_MINUTES = 20;
+
+function lineSignature(journey: Journey) {
+  return journey.legs
+    .filter((leg) => leg.type === "ride")
+    .map((leg) => leg.route?.id ?? "?")
+    .join(">");
+}
+
+/** „Schimb” de pe o linie pe aceeași linie: artefact al căutării, nu o variantă utilă. */
+function hasRedundantTransfer(journey: Journey) {
+  const rides = journey.legs.filter((leg) => leg.type === "ride");
+  return rides.some((leg, index) => index > 0 && leg.route?.id === rides[index - 1].route?.id);
+}
+
+/**
+ * Selecția pentru „plec la”: cea mai bună variantă (după sosire și schimburi) plus
+ * alternative cu alte linii, care ajung cu cel mult ALTERNATIVE_TOLERANCE_MINUTES mai
+ * târziu. O alternativă nu e acceptată dacă o altă variantă are mai puține schimburi și
+ * ajunge la fel de devreme. Pe fiecare combinație de linii păstrăm o singură variantă.
+ */
+function selectJourneys(journeys: Iterable<Journey>, limit: number) {
+  const bestBySignature = new Map<string, Journey>();
+  for (const journey of journeys) {
+    if (hasRedundantTransfer(journey)) continue;
+    const key = lineSignature(journey);
+    const current = bestBySignature.get(key);
+    const better =
+      !current ||
+      minuteOf(journey.arrivalTime) < minuteOf(current.arrivalTime) ||
+      (minuteOf(journey.arrivalTime) === minuteOf(current.arrivalTime) &&
+        (journey.transfers < current.transfers ||
+          (journey.transfers === current.transfers &&
+            journey.departureTime > current.departureTime)));
+    if (better) bestBySignature.set(key, journey);
+  }
+
+  const candidates = Array.from(bestBySignature.values());
+  if (candidates.length === 0) return [];
+  const bestArrival = Math.min(...candidates.map((item) => minuteOf(item.arrivalTime)));
+  const pareto = new Set(paretoJourneys(candidates, candidates.length));
+  const beaten = (item: Journey) =>
+    candidates.some(
+      (other) =>
+        other.transfers < item.transfers &&
+        minuteOf(other.arrivalTime) <= minuteOf(item.arrivalTime),
+    );
+
+  return candidates
+    .filter(
+      (item) =>
+        pareto.has(item) ||
+        (minuteOf(item.arrivalTime) <= bestArrival + ALTERNATIVE_TOLERANCE_MINUTES &&
+          !beaten(item)),
+    )
+    .sort(
+      (a, b) =>
+        minuteOf(a.arrivalTime) - minuteOf(b.arrivalTime) ||
+        a.transfers - b.transfers ||
+        b.departureTime - a.departureTime,
+    )
+    .slice(0, limit);
 }
 
 export function planJourneys(
@@ -430,13 +490,17 @@ export function planJourneys(
     }
   }
 
-  const results = paretoJourneys(journeys.values(), request.maxResults ?? 8);
+  const limit = request.maxResults ?? 8;
+  const results =
+    mode === "arrive-by"
+      ? paretoJourneys(journeys.values(), limit)
+      : selectJourneys(journeys.values(), limit);
   if (mode === "arrive-by") {
     return results
       .sort(
         (a, b) =>
           Math.abs(a.arrivalTime - request.timeSeconds) -
-            Math.abs(b.arrivalTime - request.timeSeconds) ||
+          Math.abs(b.arrivalTime - request.timeSeconds) ||
           a.arrivalTime - b.arrivalTime,
       )
       .map((journey) => ({

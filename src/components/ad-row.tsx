@@ -43,16 +43,16 @@ export function AdRow({ position, inSidebar }: { position: "sus" | "jos", inSide
   return (
     <aside
       aria-label={position === "sus" ? "Reclamă sus" : "Reclamă jos"}
-      className={`grid h-[10dvh] min-h-20 shrink-0 grid-cols-1 gap-2 p-2 ${inSidebar ? "mt-auto" : "border-b md:grid-cols-2"}`}
+      className={`grid min-h-[10dvh] shrink-0 grid-cols-1 gap-2 p-2 ${inSidebar ? "mt-auto" : "border-b md:grid-cols-2"}`}
     >
       <AdSlot
         label={position === "sus" ? "Reclamă de sus 1" : "Reclamă de jos 1"}
-        sizes={inSidebar ? 'min-h-[15dvh]' : 'min-h-16'}
+        sizes={inSidebar ? 'min-h-[20dvh]' : 'min-h-16'}
       />
       {!isMobile && !inSidebar && (
         <AdSlot
           label={position === "sus" ? "Reclamă de sus 2" : "Reclamă de jos 2"}
-          sizes={inSidebar ? 'min-h-[15dvh]' : 'min-h-16'}
+          sizes={inSidebar ? 'min-h-[20dvh]' : 'min-h-16'}
         />
       )}
     </aside>

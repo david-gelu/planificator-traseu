@@ -136,4 +136,38 @@ describe("planJourneys", () => {
     expect(planJourneys(data, request(0, 3, 3500, "20261225"))).toHaveLength(1);
     expect(planJourneys(data, request(0, 3, 3500, "20261226"))).toEqual([]);
   });
+
+  it("arată și alte linii directe care ajung puțin mai târziu", () => {
+    const data = fixture([
+      trip("rapid", "r1", ["A", "B", "C"], [3600, 3900, 4200]),
+      trip("alt", "r2", ["A", "B", "C"], [3660, 4000, 4500]),
+      trip("tarziu", "r2", ["A", "B", "C"], [3700, 5000, 6200]),
+    ]);
+    const journeys = planJourneys(data, request(0, 2, 3500));
+    const lines = journeys.map((journey) =>
+      journey.legs.filter((leg) => leg.type === "ride").map((leg) => leg.route?.shortName).join("+"),
+    );
+    // linia 1 (cea mai bună) și linia 2 cu 5 minute mai târziu; cursa care ajunge cu 33 de minute mai târziu nu apare
+    expect(lines).toEqual(["1", "2"]);
+    expect(journeys.every((journey) => journey.transfers === 0)).toBe(true);
+  });
+
+  it("nu propune variante cu schimb inutil când există o cursă directă la fel de rapidă", () => {
+    const data = fixture([
+      trip("direct", "r1", ["A", "B", "C"], [3600, 3900, 4200]),
+      trip("tronson1", "r2", ["A", "B"], [3600, 3900]),
+      trip("tronson2", "r1", ["B", "C"], [3950, 4200]),
+    ]);
+    const journeys = planJourneys(data, request(0, 2, 3500));
+    expect(journeys).toHaveLength(1);
+    expect(journeys[0].transfers).toBe(0);
+  });
+
+  it("nu propune schimbul de pe o linie pe aceeași linie", () => {
+    const data = fixture([
+      trip("t1", "r1", ["A", "B"], [3600, 3900]),
+      trip("t2", "r1", ["B", "C"], [3950, 4200]),
+    ]);
+    expect(planJourneys(data, request(0, 2, 3500))).toEqual([]);
+  });
 });
